@@ -75,19 +75,35 @@
     /* ========== Cursor Ball (PC) ========== */
     .cursor-ball {
       position: fixed;
-      width: 24px;
-      height: 24px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff 0 35%, #111 36% 50%, #fff 51% 65%, #111 66%);
+      background:
+        radial-gradient(circle at 32% 32%, #fff 0 30%, #1a1a1a 32% 50%, #fff 52% 62%, #1a1a1a 64%);
       pointer-events: none;
       z-index: 9999;
       transform: translate(-50%, -50%);
-      mix-blend-mode: multiply;
+      box-shadow: 0 4px 10px rgba(0,0,0,.2), inset -2px -3px 6px rgba(0,0,0,.18);
       opacity: 0;
-      transition: opacity .3s, transform .08s linear;
+      transition: opacity .25s, transform .04s linear;
+    }
+    .cursor-trail {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(22,131,59,.35), rgba(22,131,59,0) 70%);
+      opacity: 0;
+      transition: opacity .8s, transform .8s;
     }
     @media (hover: hover) and (pointer: fine) {
-      .cursor-ball.active { opacity: .55; }
+      .cursor-ball.active { opacity: .85; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .cursor-ball, .cursor-trail { display: none; }
     }
 
     /* ========== HERO ========== */
@@ -321,10 +337,25 @@
       font-size: 30px;
       letter-spacing: -.04em;
       box-shadow: 4px 4px 0 var(--lime);
-      transition: transform .3s;
+      transition: transform .3s cubic-bezier(.3,.9,.3,1.4);
     }
     .chapter-num:hover {
-      transform: rotate(-6deg) scale(1.05);
+      transform: rotate(-8deg) scale(1.1);
+    }
+    .chapter-header.visible .chapter-num {
+      animation: numHop .7s cubic-bezier(.3,.9,.3,1.4);
+    }
+    @keyframes numHop {
+      0%   { transform: scale(.4) rotate(-12deg); opacity: 0; }
+      60%  { transform: scale(1.15) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .chapter-header.visible h2 {
+      animation: headlineSlide .7s ease both .15s;
+    }
+    @keyframes headlineSlide {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
     }
 
     .chapter h2 {
@@ -732,88 +763,276 @@
 
     /* ========== Quiz ========== */
     .quiz {
-      margin: 32px 0;
-      padding: 28px clamp(20px, 3vw, 36px);
-      background: linear-gradient(135deg, #fff, #fdf8ff);
-      border: 2px solid var(--ink);
-      border-radius: 22px;
-      box-shadow: 6px 6px 0 var(--purple);
+      margin: 36px 0 0;
+      padding: 36px clamp(20px, 3vw, 44px);
+      background:
+        radial-gradient(circle at 90% -20%, rgba(255,227,90,.45), transparent 18rem),
+        radial-gradient(circle at 0% 110%, rgba(255,184,227,.4), transparent 16rem),
+        linear-gradient(135deg, #fff 0%, #fdf8ff 100%);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 10px 10px 0 var(--purple), 10px 10px 0 1px var(--ink);
+      position: relative;
     }
+    @keyframes quizShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* corner stamp - "DO THIS!" */
+    .quiz-stamp {
+      position: absolute;
+      top: -22px;
+      right: 18px;
+      padding: 10px 16px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 1000;
+      font-size: 13px;
+      letter-spacing: .12em;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(217,54,43,.4), 4px 4px 0 var(--ink);
+      transform: rotate(6deg);
+      z-index: 2;
+      animation: stampWobble 2.6s ease-in-out infinite;
+    }
+    .quiz-stamp::before {
+      content: "👉";
+      margin-right: 4px;
+    }
+    @keyframes stampWobble {
+      0%, 100% { transform: rotate(6deg) scale(1); }
+      50% { transform: rotate(-2deg) scale(1.06); }
+    }
+
+    /* timer corner */
+    .quiz-timer {
+      position: absolute;
+      top: 14px;
+      right: -14px;
+      padding: 6px 14px;
+      background: var(--ink);
+      color: var(--lime);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 1000;
+      letter-spacing: .14em;
+      transform: rotate(4deg);
+      box-shadow: 3px 3px 0 var(--lime);
+      z-index: 2;
+    }
+
+    .quiz-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 1000;
+      letter-spacing: .14em;
+      margin-bottom: 12px;
+    }
+    .quiz-eyebrow::before {
+      content: "✨";
+      animation: sparkle 1.6s ease-in-out infinite;
+    }
+    @keyframes sparkle {
+      0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+      50% { transform: scale(1.3) rotate(20deg); opacity: .7; }
+    }
+
     .quiz h3 {
-      margin: 0 0 4px !important;
-      font-size: 22px !important;
+      margin: 0 0 6px !important;
+      font-size: clamp(24px, 5vw, 34px) !important;
       font-weight: 1000 !important;
+      letter-spacing: -.04em !important;
+      line-height: 1.1 !important;
     }
     .quiz h3::before { display: none; }
-    .quiz .sub {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 800;
+    .quiz h3 .hl {
+      background: linear-gradient(transparent 60%, var(--yellow) 60%);
+      padding: 0 4px;
     }
+    .quiz .sub {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      max-width: 600px;
+      line-height: 1.7;
+    }
+
+    /* Start CTA — before quiz reveal */
+    .quiz-cta-shell {
+      display: grid;
+      gap: 12px;
+      margin: 8px 0 4px;
+    }
+    .quiz-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+      padding: 16px 28px;
+      background: linear-gradient(135deg, var(--red), #ff5547);
+      color: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 1000;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      box-shadow: 6px 6px 0 var(--ink);
+      transition: transform .15s, box-shadow .15s;
+      position: relative;
+      animation: ctaPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 6px 6px 0 var(--ink), 0 0 0 0 rgba(217,54,43,.6); }
+      50% { box-shadow: 6px 6px 0 var(--ink), 0 0 0 12px rgba(217,54,43,0); }
+    }
+    .quiz-cta:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0 var(--ink);
+    }
+    .quiz-cta:active {
+      transform: translate(3px, 3px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .quiz-cta .arrow {
+      display: inline-block;
+      font-size: 18px;
+      animation: arrowBounce 1s ease-in-out infinite;
+    }
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(6px); }
+    }
+    .quiz-cta-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .quiz-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .6s ease, opacity .4s ease, margin-top .4s;
+    }
+    .quiz-body.open {
+      max-height: 2000px;
+      opacity: 1;
+      margin-top: 18px;
+    }
+    .quiz-cta-shell.hide {
+      display: none;
+    }
+
     .quiz-question {
       margin-bottom: 14px;
     }
     .quiz-question.hidden { display: none; }
     .quiz-question .q-text {
-      font-size: 16px;
+      font-size: 17.5px;
       font-weight: 1000;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      letter-spacing: -.01em;
+      line-height: 1.4;
     }
     .quiz-question .q-num {
       display: inline-block;
       background: var(--purple);
       color: #fff;
       font-size: 11px;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 4px;
-      margin-right: 6px;
-      letter-spacing: .1em;
+      margin-right: 8px;
+      letter-spacing: .12em;
+      font-weight: 1000;
     }
     .quiz-options {
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
     .quiz-option {
-      padding: 12px 14px;
+      padding: 14px 18px;
       background: #fff;
-      border: 1.5px solid var(--ink);
-      border-radius: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
       cursor: pointer;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       text-align: left;
       transition: all .15s;
+      line-height: 1.5;
+      position: relative;
     }
     .quiz-option:hover {
       background: var(--yellow);
-      transform: translate(-2px, -2px);
-      box-shadow: 4px 4px 0 var(--ink);
+      transform: translate(-3px, -3px);
+      box-shadow: 5px 5px 0 var(--ink);
     }
+    .quiz-option:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* question entry animation */
+    .quiz-question.entering .q-text {
+      animation: slideUp .4s ease both;
+    }
+    .quiz-question.entering .quiz-option {
+      animation: slideUp .4s ease both;
+    }
+    .quiz-question.entering .quiz-option:nth-child(1) { animation-delay: .05s; }
+    .quiz-question.entering .quiz-option:nth-child(2) { animation-delay: .12s; }
+    .quiz-question.entering .quiz-option:nth-child(3) { animation-delay: .19s; }
+    .quiz-question.entering .quiz-option:nth-child(4) { animation-delay: .26s; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
     .quiz-result {
       display: none;
-      padding: 22px;
-      background: linear-gradient(135deg, #1a2a1d, #0c1d10);
+      padding: 28px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(201,241,95,.18), transparent 14rem),
+        linear-gradient(135deg, #1a2a1d, #0c1d10);
       color: #fff;
-      border-radius: 16px;
-      margin-top: 12px;
+      border-radius: 20px;
+      margin-top: 14px;
+      border: 2px solid #0c1d10;
+      box-shadow: 0 18px 40px rgba(0,0,0,.25);
     }
-    .quiz-result.show { display: block; animation: pop .5s; }
+    .quiz-result.show { display: block; animation: pop .6s cubic-bezier(.3, .9, .3, 1.3); }
     @keyframes pop {
-      0% { transform: scale(.8); opacity: 0; }
-      60% { transform: scale(1.04); }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: scale(.6) rotate(-6deg); opacity: 0; }
+      60% { transform: scale(1.06) rotate(2deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
     }
     .quiz-result .type-emoji {
-      font-size: 48px;
+      font-size: 64px;
       line-height: 1;
       margin-bottom: 8px;
+      display: inline-block;
+      animation: emojiBob 2.2s ease-in-out infinite;
+    }
+    @keyframes emojiBob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
     }
     .quiz-result .type-name {
-      font-size: 22px;
+      font-size: clamp(24px, 4vw, 32px);
       font-weight: 1000;
-      letter-spacing: -.02em;
+      letter-spacing: -.03em;
       margin-bottom: 4px;
+      line-height: 1.15;
     }
     .quiz-result .type-tag {
       display: inline-block;
@@ -821,30 +1040,83 @@
       letter-spacing: .14em;
       background: var(--lime);
       color: #0c1d10;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 4px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-weight: 1000;
     }
     .quiz-result .type-desc {
-      font-size: 14px;
-      line-height: 1.7;
-      color: rgba(255,255,255,.85);
-      margin: 0 0 12px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: rgba(255,255,255,.88);
+      margin: 0 0 16px;
     }
-    .quiz-result .type-recommend {
-      padding: 12px;
+    .quiz-result .type-recommend-block {
+      padding: 18px 20px;
       background: rgba(255,255,255,.08);
-      border-radius: 10px;
-      font-size: 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      margin-bottom: 14px;
+    }
+    .quiz-result .rec-label {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: .14em;
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 1000;
+      margin-bottom: 10px;
+    }
+    .quiz-result .rec-headline {
+      font-size: 16px;
+      font-weight: 1000;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .quiz-result .rec-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: var(--lime);
+      color: #0c1d10;
+      border-radius: 999px;
+      font-weight: 1000;
+      font-size: 14.5px;
+      text-decoration: none;
+      letter-spacing: -.01em;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 12px rgba(201,241,95,.35);
+    }
+    .quiz-result .rec-jump:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 #fff;
+    }
+    .quiz-result .rec-jump::after {
+      content: "→";
+      font-size: 17px;
+      transition: transform .15s;
+    }
+    .quiz-result .rec-jump:hover::after {
+      transform: translateX(4px);
+    }
+    .quiz-result .rec-secondary {
+      display: block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,.7);
       font-weight: 700;
     }
-    .quiz-result button {
-      margin-top: 14px;
+    .quiz-result .reset-row {
+      margin-top: 4px;
+    }
+    .quiz-result button.reset {
       padding: 8px 14px;
-      border: 1.5px solid #fff;
+      border: 1.5px solid rgba(255,255,255,.4);
       background: transparent;
-      color: #fff;
+      color: rgba(255,255,255,.7);
       border-radius: 999px;
       font-weight: 1000;
       font-size: 12px;
@@ -852,17 +1124,81 @@
     }
     .quiz-progress {
       display: flex;
-      gap: 4px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 18px;
     }
     .quiz-progress .dot {
       flex: 1;
-      height: 4px;
-      background: rgba(0,0,0,.1);
-      border-radius: 2px;
-      transition: background .3s;
+      height: 7px;
+      background: rgba(0,0,0,.08);
+      border-radius: 4px;
+      transition: background .4s, transform .3s;
     }
-    .quiz-progress .dot.active { background: var(--purple); }
+    .quiz-progress .dot.active {
+      background: linear-gradient(90deg, var(--purple), #a385e0);
+      transform: scaleY(1.15);
+    }
+    .quiz-disclaimer {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    /* Floating quiz reminder */
+    .quiz-reminder {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      padding: 12px 18px 12px 14px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      font-weight: 1000;
+      font-size: 13.5px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.3);
+      z-index: 80;
+      cursor: pointer;
+      transform: translateY(140%);
+      opacity: 0;
+      transition: transform .5s cubic-bezier(.3,.9,.3,1.2), opacity .4s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid var(--lime);
+      max-width: calc(100% - 40px);
+    }
+    .quiz-reminder.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .quiz-reminder .ball-spinning {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #fff 0 30%, #1a1a1a 32% 50%, #fff 52% 62%, #1a1a1a 64%);
+      animation: spin 1s linear infinite;
+      flex: none;
+    }
+    .quiz-reminder .close {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      text-align: center;
+      line-height: 22px;
+      font-size: 12px;
+      cursor: pointer;
+      flex: none;
+      transition: background .15s;
+    }
+    .quiz-reminder .close:hover {
+      background: rgba(255,255,255,.3);
+    }
 
     /* ========== Tactical Board (stage 2) ========== */
     .tactical-board {
@@ -1832,6 +2168,85 @@
         <p>サッカーの楽しみ方は、本当に自由です。ボールの行方を追ってもいいし、応援を浴びるだけでもいいし、選手の表情だけ見て帰ってもいい。「正しい見方」とかは、ない。ないんだけど、<strong>「こういう見方もあるよ」っていう補助線</strong>を何本か引いておくと、同じ90分でも見えるものがちょっとずつ増えていく。それで終わりです。</p>
       </div>
 
+      <!-- Viewing-Style Quiz (early in page) -->
+      <div class="quiz reveal" id="quiz">
+        <div class="quiz-stamp">これだけは絶対やって</div>
+        <div class="quiz-timer">⏱ 30秒</div>
+
+        <span class="quiz-eyebrow">観かた診断</span>
+        <h3>あなたに合う「サッカーの観かた」、<br><span class="hl">たぶんこれです。</span></h3>
+        <p class="sub">サッカーには、いろんな「観かた」がある。3問で、あなたに刺さりそうな入口を選びます。<br>※ ここで合う章から読み始めると、たぶん2倍楽しい。</p>
+
+        <div class="quiz-cta-shell" id="quizCtaShell">
+          <button class="quiz-cta" id="quizStart">
+            ⚽ 診断スタート <span class="arrow">→</span>
+          </button>
+          <span class="quiz-cta-meta">3問だけ・しんどい質問なし・スコアで章をおすすめ</span>
+        </div>
+
+        <div class="quiz-body" id="quizBody">
+          <div class="quiz-progress">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+          <div class="quiz-question entering" data-q="0">
+            <div class="q-text"><span class="q-num">Q1</span>休日にダラダラ過ごしてて、つい時間を使っちゃうのは？</div>
+            <div class="quiz-options">
+              <button class="quiz-option" data-score="play">パズル、将棋、戦略系のゲーム。考える系。</button>
+              <button class="quiz-option" data-score="stadium">フェスやライブ、人がいっぱいいるイベントの動画。</button>
+              <button class="quiz-option" data-score="context">人の経歴やドキュメンタリーをついYouTubeで見ちゃう。</button>
+              <button class="quiz-option" data-score="discovery">気の向くまま散歩、目的のないネットサーフィン。</button>
+            </div>
+          </div>
+          <div class="quiz-question hidden" data-q="1">
+            <div class="q-text"><span class="q-num">Q2</span>映画や小説で、いちばんぐっとくるのは？</div>
+            <div class="quiz-options">
+              <button class="quiz-option" data-score="play">張られた伏線が回収される、構造の美しさ。</button>
+              <button class="quiz-option" data-score="stadium">音楽と映像と空気で、ぶわっとなる瞬間。</button>
+              <button class="quiz-option" data-score="context">主人公が挫折して、何度も立ち上がる過程。</button>
+              <button class="quiz-option" data-score="discovery">なんかうまく言えないけど、心に残ってしまう何か。</button>
+            </div>
+          </div>
+          <div class="quiz-question hidden" data-q="2">
+            <div class="q-text"><span class="q-num">Q3</span>「これ好きかも」って自分が思う瞬間、近いのはどれ？</div>
+            <div class="quiz-options">
+              <button class="quiz-option" data-score="play">仕組みの中に、賢い設計を見つけたとき。</button>
+              <button class="quiz-option" data-score="stadium">人がたくさんいる空間で、自分も一部になれたとき。</button>
+              <button class="quiz-option" data-score="context">時間をかけて積み上がってきた重みを感じたとき。</button>
+              <button class="quiz-option" data-score="discovery">理由はわからないけど、ただ惹かれてしまうとき。</button>
+            </div>
+          </div>
+
+          <div class="quiz-result" id="quizResult">
+            <div class="type-emoji" id="typeEmoji">⚽</div>
+            <span class="type-tag" id="typeTag">あなたに合う観かた</span>
+            <div class="type-name" id="typeName">—</div>
+            <p class="type-desc" id="typeDesc">—</p>
+
+            <div class="type-recommend-block">
+              <span class="rec-label">★ おすすめの入り口</span>
+              <div class="rec-headline" id="recHeadline">—</div>
+              <a href="#" class="rec-jump" id="recJump">この章から読んでみる</a>
+              <span class="rec-secondary" id="recSecondary">—</span>
+            </div>
+
+            <div class="reset-row">
+              <button class="reset" id="quizReset">もう一度やってみる</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="quiz-disclaimer">これは「あなたはこういう人」という決めつけじゃなくて、<strong>「とりあえず、どこから読み始めると刺さりやすそうか」の補助線</strong>です。途中で違うなと思ったら、別のステージに飛んでOK。</p>
+      </div>
+
+      <!-- Floating reminder for quiz -->
+      <div class="quiz-reminder" id="quizReminder">
+        <span class="ball-spinning"></span>
+        <span>診断、まだだよね？ 30秒で済むよ</span>
+        <span class="close" id="quizReminderClose">✕</span>
+      </div>
+
       <!-- Stage selector -->
       <div class="stage-select">
         <h3>🎯 3つのステージがあります</h3>
@@ -2175,56 +2590,6 @@
             <li>背番号が好きな数字だった</li>
           </ul>
           <p><strong>理由は何でもいい。</strong>「気になった」が観戦の入口になります。次の試合から、その選手を勝手に目で追うようになる。これが推し活のはじまり。</p>
-
-          <!-- Quiz -->
-          <div class="quiz reveal" id="quiz">
-            <h3>🪞 反応点ミラー（30秒）</h3>
-            <p class="sub">あなたはサッカーの「どこ」に反応してる？──趣味って実は、自分の内面が反応してる場所が人によって違います。3問で、その手がかりを探ります。</p>
-            <div class="quiz-progress">
-              <div class="dot active"></div>
-              <div class="dot"></div>
-              <div class="dot"></div>
-            </div>
-            <div class="quiz-question" data-q="0">
-              <div class="q-text"><span class="q-num">Q1</span>サッカーを見てて、なぜか毎回気になっちゃうのは？</div>
-              <div class="quiz-options">
-                <button class="quiz-option" data-score="play">選手の駆け引き、戦術、構造のうまさ</button>
-                <button class="quiz-option" data-score="stadium">スタジアム全体の熱気、応援の同期、空気感</button>
-                <button class="quiz-option" data-score="context">選手や監督の物語、苦労、これまでの背景</button>
-                <button class="quiz-option" data-score="discovery">なぜか気になる選手、説明できない好き</button>
-              </div>
-            </div>
-            <div class="quiz-question hidden" data-q="1">
-              <div class="q-text"><span class="q-num">Q2</span>映画や小説で、ぐっとくるのはどれ？</div>
-              <div class="quiz-options">
-                <button class="quiz-option" data-score="play">伏線が回収される、構造の美しさ</button>
-                <button class="quiz-option" data-score="stadium">音楽と映像で空気が一変する瞬間</button>
-                <button class="quiz-option" data-score="context">主人公が何度も挫折して立ち上がる過程</button>
-                <button class="quiz-option" data-score="discovery">説明できないけど、心に残ってしまう何か</button>
-              </div>
-            </div>
-            <div class="quiz-question hidden" data-q="2">
-              <div class="q-text"><span class="q-num">Q3</span>普段、自分が「これ好きかも」と思う瞬間は？</div>
-              <div class="quiz-options">
-                <button class="quiz-option" data-score="play">仕組みやルールの中に、賢い設計を見つけたとき</button>
-                <button class="quiz-option" data-score="stadium">人がたくさんいる場所で、自分も一部になれたとき</button>
-                <button class="quiz-option" data-score="context">時間をかけて積み上がっていく過程を見るとき</button>
-                <button class="quiz-option" data-score="discovery">うまく言葉にできないけど、ただ惹かれるとき</button>
-              </div>
-            </div>
-
-            <div class="quiz-result" id="quizResult">
-              <div class="type-emoji" id="typeEmoji">⚽</div>
-              <span class="type-tag" id="typeTag">あなたの反応点</span>
-              <div class="type-name" id="typeName">—</div>
-              <p class="type-desc" id="typeDesc">—</p>
-              <div class="type-recommend" id="typeRec">—</div>
-              <button id="quizReset">もう一度やってみる</button>
-            </div>
-          </div>
-
-          <p style="font-size: 14px; color: var(--muted); font-weight: 700; margin-top: -8px;">※これは「あなたはこういう人」という決めつけじゃなくて、「もしかしたら、こういう内面テーマが反応してるかも」という<strong>仮の補助線</strong>です。観戦を重ねるうちに、たぶん変わっていきます。</p>
-
           <h3>拍手したくなった場面を覚えておく</h3>
           <p>試合の中で、自分が思わず拍手したくなった場面。あれ、けっこう自分の好みが出ます。</p>
           <ul>
@@ -3000,16 +3365,39 @@
     updateProgress();
 
     /* ============================== */
-    /* 2. Cursor ball (PC only)       */
+    /* 2. Cursor ball + trail (PC only) */
     /* ============================== */
     const cursorBall = document.getElementById('cursorBall');
     let mouseTimeout;
+    let lastTrail = 0;
     document.addEventListener('mousemove', (e) => {
       cursorBall.classList.add('active');
       cursorBall.style.left = e.clientX + 'px';
       cursorBall.style.top = e.clientY + 'px';
       clearTimeout(mouseTimeout);
-      mouseTimeout = setTimeout(() => cursorBall.classList.remove('active'), 1500);
+      mouseTimeout = setTimeout(() => {
+        cursorBall.classList.remove('active');
+      }, 1500);
+
+      // throttle trail
+      const now = Date.now();
+      if (now - lastTrail > 36) {
+        lastTrail = now;
+        const t = document.createElement('div');
+        t.className = 'cursor-trail';
+        t.style.left = e.clientX + 'px';
+        t.style.top = e.clientY + 'px';
+        document.body.appendChild(t);
+        requestAnimationFrame(() => {
+          t.style.opacity = '.5';
+          // settle
+          requestAnimationFrame(() => {
+            t.style.opacity = '0';
+            t.style.transform = `translate(-50%, -50%) scale(.4)`;
+          });
+        });
+        setTimeout(() => t.remove(), 900);
+      }
     });
 
     /* ============================== */
@@ -3116,6 +3504,29 @@
     /* ============================== */
     /* 6. Quiz                        */
     /* ============================== */
+    let quizStarted = false;
+    let quizCompleted = false;
+    const quizCtaShell = document.getElementById('quizCtaShell');
+    const quizBody = document.getElementById('quizBody');
+    const quizStartBtn = document.getElementById('quizStart');
+    const quizEl = document.getElementById('quiz');
+
+    if (quizStartBtn) {
+      quizStartBtn.addEventListener('click', () => {
+        quizStarted = true;
+        quizCtaShell.classList.add('hide');
+        quizBody.classList.add('open');
+        hideQuizReminder();
+        // small confetti burst
+        miniConfetti(20);
+        // focus first question for screen readers / smoothness
+        const firstQ = quizBody.querySelector('.quiz-question:not(.hidden)');
+        if (firstQ) {
+          firstQ.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+
     const quizQuestions = document.querySelectorAll('.quiz-question');
     const quizDots = document.querySelectorAll('.quiz-progress .dot');
     const quizResult = document.getElementById('quizResult');
@@ -3125,57 +3536,90 @@
     const types = {
       play: {
         emoji: '🧩',
-        name: '構造・秩序に反応するタイプ',
-        desc: 'もしかしたら、あなたは「ルールの中に賢い設計を見つける」ことに快感を覚えるタイプかも。サッカーの戦術・配置・駆け引きの中に、論理的に組み立てられた構造が見えると、内側で何かが反応する。「再現性」「秩序」「整合性」みたいなキーワードが響くなら、それは自分の問いかもしれない。',
-        rec: '👉 第1章「ピッチで起きてること」と、背伸び編の第5〜8章（陣形・プレス・xG・戦術用語）に手がかりがあります。'
+        name: '構造を解く観かた',
+        desc: 'ピッチで起きてることを、論理で解読するのが好きなタイプ。配置・動き・駆け引きの中にある「設計」が見えると、内側でカチッとはまる音がする人。「再現性」「秩序」「構造」みたいな言葉に反応するなら、ほぼ確定。',
+        recHeadline: '第1章「ピッチで起きてることを見る」から読むと、たぶん刺さります。',
+        recHref: '#play',
+        recSecondary: 'さらに深掘りしたくなったら → 背伸び編 第5〜8章（陣形・プレス・xG・戦術用語）',
       },
       stadium: {
         emoji: '🌊',
-        name: '集団性・場の熱に反応するタイプ',
-        desc: 'もしかしたら、あなたは「人と人の感情が同期する瞬間」に惹かれるタイプかも。スタジアムの熱気、応援の唱和、ざわめきと沈黙のグラデーション。一人じゃないことの気持ちよさ、儀式の中に身を置く感覚。「帰属」「同期」「儀式」「非日常」あたりが、自分の内面のテーマかもしれない。',
-        rec: '👉 第2章「スタジアムを浴びる」がドンピシャ。席はゴール裏かバックスタンド下段で、まず一回現地に。'
+        name: '空気を浴びる観かた',
+        desc: '理屈より、空気と熱気と音。人と人の感情が同期する瞬間に飲み込まれるのが好きなタイプ。「帰属」「同期」「儀式」「非日常」が響くなら、もうこれは現地に行くのが正解。テレビでは絶対に再現できない。',
+        recHeadline: '第2章「スタジアムを浴びる」から読むのがおすすめ。',
+        recHref: '#stadium',
+        recSecondary: 'まず一回、ゴール裏かバックスタンド下段で観戦してみてください。',
       },
       context: {
         emoji: '📖',
-        name: '物語・時間の蓄積に反応するタイプ',
-        desc: 'もしかしたら、あなたは「時間をかけて積み上がっていくもの」に深く惹かれるタイプかも。古巣対決、復帰戦、選手のキャリア、クラブの歴史。完成形じゃなくて、その途中の過程に意味を見出す。「継承」「成長」「未完成性」「報われなさ」みたいな言葉が刺さるなら、そこが自分の反応点かも。',
-        rec: '👉 第3章「背景を重ねる」が起点。試合前にX(Twitter)で選手名を検索する習慣を。'
+        name: '物語を重ねる観かた',
+        desc: '時間をかけて積み上がってきたものに、深く反応するタイプ。古巣対決、復帰戦、選手のキャリア、クラブの歴史。完成形より「途中の過程」に意味を見出す人。「継承」「成長」「未完成性」「報われなさ」が刺さるなら、ここから入ると一気に深くなる。',
+        recHeadline: '第3章「背景を重ねて、もう一段深く見る」から読むと相性◎。',
+        recHref: '#context',
+        recSecondary: '試合前にX（Twitter）で選手名を検索する習慣を一緒にどうぞ。',
       },
       discovery: {
         emoji: '🪞',
-        name: '言語化できない「好き」に反応するタイプ',
-        desc: 'もしかしたら、あなたは「説明できないけど惹かれるもの」を大事にするタイプかも。これは実は、いちばん深い反応点かもしれません。なぜか目で追ってしまう選手、なぜか拍手してしまう瞬間。理由がわからないからこそ、そこに自分の内面の問いが隠れている可能性がある。観戦は、その問いを少しずつ言葉にしていく作業になる。',
-        rec: '👉 第4章「自分のなかに残ったもの」と、自己観察編・第10章「サッカーは、自分を映す鏡」へ。'
+        name: '反応を観察する観かた',
+        desc: '理由はないけど惹かれる、説明できないけど好き──そういう感覚を大事にできるタイプ。実はこれ、いちばん深い観かたかもしれません。「なぜ自分はこれに反応したか」を観察すると、観戦が自分を映す鏡になる。沼への片道切符。',
+        recHeadline: '第4章「自分のなかに残ったもの」から始めて、最終的に第10章「サッカーは、自分を映す鏡」まで。',
+        recHref: '#discovery',
+        recSecondary: '理解より「好き」が先。第10章まで来たら、たぶん観かたが変わります。',
       }
     };
 
     document.querySelectorAll('.quiz-option').forEach(btn => {
       btn.addEventListener('click', () => {
         scores[btn.dataset.score]++;
+        // visual feedback on the picked option
+        btn.style.background = 'var(--ink)';
+        btn.style.color = '#fff';
+        btn.style.transform = 'translate(-3px, -3px)';
+        btn.style.boxShadow = '5px 5px 0 var(--lime)';
         // hide current, show next
         if (currentQ < quizQuestions.length - 1) {
-          quizQuestions[currentQ].classList.add('hidden');
-          currentQ++;
-          quizQuestions[currentQ].classList.remove('hidden');
-          quizDots[currentQ].classList.add('active');
+          setTimeout(() => {
+            quizQuestions[currentQ].classList.add('hidden');
+            currentQ++;
+            quizQuestions[currentQ].classList.remove('hidden');
+            // re-trigger entering animation
+            quizQuestions[currentQ].classList.remove('entering');
+            void quizQuestions[currentQ].offsetWidth;
+            quizQuestions[currentQ].classList.add('entering');
+            quizDots[currentQ].classList.add('active');
+          }, 280);
         } else {
           // show result
-          quizQuestions[currentQ].classList.add('hidden');
-          // determine winner
-          let winner = 'discovery';
-          let max = -1;
-          for (const k in scores) {
-            if (scores[k] > max) {
-              max = scores[k];
-              winner = k;
+          setTimeout(() => {
+            quizQuestions[currentQ].classList.add('hidden');
+            // determine winner
+            let winner = 'discovery';
+            let max = -1;
+            for (const k in scores) {
+              if (scores[k] > max) {
+                max = scores[k];
+                winner = k;
+              }
             }
-          }
-          const t = types[winner];
-          document.getElementById('typeEmoji').textContent = t.emoji;
-          document.getElementById('typeName').textContent = t.name;
-          document.getElementById('typeDesc').textContent = t.desc;
-          document.getElementById('typeRec').textContent = t.rec;
-          quizResult.classList.add('show');
+            const t = types[winner];
+            document.getElementById('typeEmoji').textContent = t.emoji;
+            document.getElementById('typeName').textContent = t.name;
+            document.getElementById('typeDesc').textContent = t.desc;
+            document.getElementById('recHeadline').textContent = t.recHeadline;
+            document.getElementById('recJump').setAttribute('href', t.recHref);
+            document.getElementById('recSecondary').textContent = t.recSecondary;
+            quizResult.classList.add('show');
+            quizCompleted = true;
+            try { localStorage.setItem('soccer-quiz-done-v6', '1'); } catch(e) {}
+            // celebration!
+            confetti();
+            showToast('診断完了！ おすすめの章へどうぞ ⚽', 3000);
+            hideQuizReminder();
+            // smooth scroll the result into view
+            setTimeout(() => {
+              quizResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+          }, 280);
         }
       });
     });
@@ -3186,8 +3630,20 @@
       quizQuestions.forEach((q, i) => {
         q.classList.toggle('hidden', i !== 0);
       });
+      // reset option button styles
+      document.querySelectorAll('.quiz-option').forEach(b => {
+        b.style.background = '';
+        b.style.color = '';
+        b.style.transform = '';
+        b.style.boxShadow = '';
+      });
       quizDots.forEach((d, i) => d.classList.toggle('active', i === 0));
       quizResult.classList.remove('show');
+      // re-trigger entering animation on Q1
+      const q0 = quizQuestions[0];
+      q0.classList.remove('entering');
+      void q0.offsetWidth;
+      q0.classList.add('entering');
     });
 
     /* ============================== */
@@ -3508,6 +3964,90 @@
         setTimeout(() => c.remove(), 2600);
       }
     };
+
+    /* small confetti burst from quiz button */
+    const miniConfetti = (n = 14) => {
+      const colors = ['#c9f15f', '#ffe35a', '#d9362b', '#7552cf'];
+      const btn = document.getElementById('quizStart');
+      const rect = btn ? btn.getBoundingClientRect() : { left: window.innerWidth/2, top: window.innerHeight/2, width: 0, height: 0 };
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('div');
+        const angle = (Math.PI * 2 * i / n) + Math.random() * 0.4;
+        const dist = 60 + Math.random() * 80;
+        c.style.cssText = `
+          position: fixed;
+          left: ${cx}px;
+          top: ${cy}px;
+          width: 8px;
+          height: 8px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          border-radius: 50%;
+          z-index: 9998;
+          pointer-events: none;
+          transform: translate(-50%, -50%);
+          transition: transform 1s cubic-bezier(.2,.8,.3,1), opacity 1s;
+        `;
+        document.body.appendChild(c);
+        requestAnimationFrame(() => {
+          c.style.transform = `translate(${Math.cos(angle) * dist - 4}px, ${Math.sin(angle) * dist - 4}px) scale(.5)`;
+          c.style.opacity = '0';
+        });
+        setTimeout(() => c.remove(), 1100);
+      }
+    };
+
+    /* ============================== */
+    /* 16b. Floating quiz reminder    */
+    /* ============================== */
+    const reminderEl = document.getElementById('quizReminder');
+    const reminderClose = document.getElementById('quizReminderClose');
+    let reminderDismissed = false;
+    try {
+      reminderDismissed = localStorage.getItem('soccer-quiz-reminder-dismissed-v6') === '1';
+      if (localStorage.getItem('soccer-quiz-done-v6') === '1') {
+        quizCompleted = true;
+        reminderDismissed = true;
+      }
+    } catch(e) {}
+
+    const showQuizReminder = () => {
+      if (quizStarted || quizCompleted || reminderDismissed) return;
+      reminderEl.classList.add('show');
+    };
+    const hideQuizReminder = () => {
+      reminderEl.classList.remove('show');
+    };
+    if (reminderClose) {
+      reminderClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        reminderDismissed = true;
+        hideQuizReminder();
+        try { localStorage.setItem('soccer-quiz-reminder-dismissed-v6', '1'); } catch(e) {}
+      });
+    }
+    if (reminderEl) {
+      reminderEl.addEventListener('click', () => {
+        const target = document.getElementById('quiz');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // gentle shake
+        quizEl.style.animation = 'quizShake .5s ease';
+        setTimeout(() => { quizEl.style.animation = ''; }, 600);
+      });
+    }
+
+    // Show reminder when scrolled past quiz without starting
+    let reminderShown = false;
+    window.addEventListener('scroll', () => {
+      if (reminderShown || quizStarted || quizCompleted || reminderDismissed) return;
+      const quizRect = quizEl ? quizEl.getBoundingClientRect() : null;
+      if (quizRect && quizRect.bottom < -100) {
+        // user scrolled past the quiz
+        reminderShown = true;
+        showQuizReminder();
+      }
+    }, { passive: true });
 
     /* ============================== */
     /* 17. Eyebrow click easter egg   */
