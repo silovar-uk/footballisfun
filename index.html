@@ -1,0 +1,3558 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>サッカー、見たことないんですけど、楽しめますか？</title>
+  <style>
+    :root {
+      --bg: #f6f7ef;
+      --paper: #fffdf7;
+      --ink: #172018;
+      --muted: #5c675f;
+      --line: rgba(23, 32, 24, .12);
+      --green: #16833b;
+      --green-dark: #0b5b2d;
+      --lime: #c9f15f;
+      --blue: #1368b7;
+      --blue-soft: #eaf5ff;
+      --orange: #e87516;
+      --orange-soft: #fff1df;
+      --purple: #7552cf;
+      --purple-soft: #f1ecff;
+      --red: #d9362b;
+      --red-soft: #ffe9e6;
+      --yellow: #ffe35a;
+      --black: #111;
+      --shadow: 0 18px 50px rgba(22, 34, 22, .12);
+      --shadow-soft: 0 10px 28px rgba(22, 34, 22, .08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --max: 920px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(201, 241, 95, .30), transparent 32rem),
+        radial-gradient(circle at 85% 10%, rgba(19, 104, 183, .14), transparent 25rem),
+        linear-gradient(180deg, #fbfff4 0%, var(--bg) 28%, #f7f1ff 100%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+      line-height: 1.85;
+      letter-spacing: .015em;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--blue); }
+    button, input, textarea { font: inherit; }
+
+    .container {
+      width: min(var(--max), calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    /* ========== Reading Progress Bar ========== */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(0,0,0,.05);
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--green), var(--lime), var(--yellow), var(--orange), var(--red));
+      transition: width .1s linear;
+    }
+
+    /* ========== Cursor Ball (PC) ========== */
+    .cursor-ball {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff 0 35%, #111 36% 50%, #fff 51% 65%, #111 66%);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transition: opacity .3s, transform .08s linear;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-ball.active { opacity: .55; }
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      padding: 48px 0 8px;
+    }
+
+    .hero-shell {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: clamp(28px, 5vw, 56px);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(255,255,255,.86)),
+        radial-gradient(circle at 10% 10%, rgba(22, 131, 59, .22), transparent 24rem),
+        radial-gradient(circle at 90% 0%, rgba(255, 227, 90, .32), transparent 20rem);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.78);
+    }
+
+    .hero-shell::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 140px;
+      background:
+        repeating-linear-gradient(135deg, rgba(22, 131, 59, .14) 0 8px, transparent 8px 22px);
+      transform: rotate(-8deg);
+      left: -100px;
+      bottom: -60px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #102116;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .08em;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .eyebrow .ball {
+      display: inline-block;
+      animation: spin 4s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      margin: 18px 0 14px;
+      font-size: clamp(34px, 6.5vw, 64px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      font-weight: 1000;
+    }
+    .hero h1 .green { color: var(--green); }
+    .hero h1 .marker {
+      background: linear-gradient(transparent 60%, var(--yellow) 60%);
+      padding: 0 4px;
+    }
+
+    .lead {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 0 14px;
+      font-size: clamp(15px, 1.8vw, 18px);
+      font-weight: 700;
+    }
+
+    .byline {
+      position: relative;
+      z-index: 1;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    /* ========== INTRO 会話 ========== */
+    .opening {
+      margin: 28px 0 0;
+      padding: 24px clamp(20px, 3vw, 32px);
+      background: var(--paper);
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .opening p {
+      margin: 0 0 14px;
+      font-size: 16.5px;
+    }
+    .opening p:last-child { margin-bottom: 0; }
+    .opening p strong { font-weight: 1000; }
+
+    .dialog {
+      margin: 18px 0;
+      display: grid;
+      gap: 10px;
+    }
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 15.5px;
+      line-height: 1.6;
+      max-width: 85%;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .5s, transform .5s;
+    }
+    .bubble.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .bubble.q {
+      background: var(--blue-soft);
+      border: 1px solid rgba(19,104,183,.2);
+      justify-self: start;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.q::before { content: "🤔 "; }
+    .bubble.a {
+      background: #1a2a1d;
+      color: #fff;
+      justify-self: end;
+      border-bottom-right-radius: 4px;
+      font-weight: 700;
+    }
+    .bubble.a::before { content: "⚽ "; }
+
+    /* ========== Stage Selector ========== */
+    .stage-select {
+      margin: 36px 0 0;
+      padding: 24px;
+      background: linear-gradient(135deg, #1a2a1d, #0c1d10);
+      color: #fff;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .stage-select h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: -.02em;
+      font-weight: 1000;
+    }
+    .stage-select p {
+      margin: 0 0 16px;
+      color: rgba(255,255,255,.7);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .stage-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stage-btn {
+      display: block;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      border: 1.5px solid rgba(255,255,255,.18);
+      color: #fff;
+      text-decoration: none;
+      transition: transform .2s, background .2s;
+    }
+    .stage-btn:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.14);
+    }
+    .stage-btn .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 1000;
+      letter-spacing: .12em;
+      margin-bottom: 8px;
+    }
+    .stage-btn.s1 .tag { background: var(--lime); color: #0c1d10; }
+    .stage-btn.s2 .tag { background: var(--red); color: #fff; }
+    .stage-btn strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 1000;
+      margin-bottom: 4px;
+    }
+    .stage-btn span.desc {
+      font-size: 12.5px;
+      color: rgba(255,255,255,.7);
+      font-weight: 600;
+    }
+
+    /* ========== Section frame ========== */
+    .chapter {
+      margin: 56px 0 0;
+      scroll-margin-top: 80px;
+    }
+
+    .chapter-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      margin-bottom: 8px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .chapter-num {
+      flex: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 1000;
+      font-size: 30px;
+      letter-spacing: -.04em;
+      box-shadow: 4px 4px 0 var(--lime);
+      transition: transform .3s;
+    }
+    .chapter-num:hover {
+      transform: rotate(-6deg) scale(1.05);
+    }
+
+    .chapter h2 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -.03em;
+      font-weight: 1000;
+    }
+    .chapter-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* color themes */
+    .green-theme .chapter-num { background: var(--green); box-shadow: 4px 4px 0 var(--lime); }
+    .blue-theme .chapter-num { background: var(--blue); box-shadow: 4px 4px 0 #ffb8e3; }
+    .orange-theme .chapter-num { background: var(--orange); box-shadow: 4px 4px 0 #5dd3ff; }
+    .purple-theme .chapter-num { background: var(--purple); box-shadow: 4px 4px 0 var(--yellow); }
+    .red-theme .chapter-num { background: var(--red); box-shadow: 4px 4px 0 var(--ink); }
+    .black-theme .chapter-num { background: #111; box-shadow: 4px 4px 0 var(--red); }
+
+    /* stage 2 banner */
+    .stage2-banner {
+      margin: 80px 0 0;
+      padding: 36px clamp(22px, 4vw, 48px);
+      background:
+        repeating-linear-gradient(45deg, rgba(0,0,0,.03) 0 12px, transparent 12px 24px),
+        linear-gradient(135deg, #fff 0%, #fff 60%, var(--red-soft) 100%);
+      border-radius: 24px;
+      border: 2px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .stage2-banner::before {
+      content: "STAGE 2";
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 60px;
+      font-weight: 1000;
+      letter-spacing: -.04em;
+      color: rgba(217, 54, 43, .12);
+      line-height: 1;
+    }
+    .stage2-banner .label {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--red);
+      color: #fff;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 1000;
+      letter-spacing: .14em;
+      margin-bottom: 12px;
+    }
+    .stage2-banner h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4.5vw, 40px);
+      letter-spacing: -.04em;
+      font-weight: 1000;
+      line-height: 1.1;
+    }
+    .stage2-banner p {
+      margin: 0;
+      font-size: 15.5px;
+      max-width: 640px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    /* ========== article body ========== */
+    .article {
+      margin-top: 24px;
+    }
+    .article > p {
+      margin: 0 0 18px;
+      font-size: 16px;
+    }
+    .article h3 {
+      margin: 36px 0 10px;
+      font-size: 22px;
+      letter-spacing: -.02em;
+      font-weight: 1000;
+      line-height: 1.3;
+    }
+    .article h3::before {
+      content: "▍";
+      color: var(--green);
+      margin-right: 6px;
+    }
+    .blue-theme .article h3::before { color: var(--blue); }
+    .orange-theme .article h3::before { color: var(--orange); }
+    .purple-theme .article h3::before { color: var(--purple); }
+    .red-theme .article h3::before { color: var(--red); }
+    .black-theme .article h3::before { color: var(--ink); }
+
+    .article h4 {
+      margin: 22px 0 8px;
+      font-size: 16.5px;
+      font-weight: 1000;
+    }
+    .article ul {
+      padding-left: 1.2em;
+      margin: 0 0 18px;
+    }
+    .article li {
+      margin-bottom: 4px;
+    }
+
+    /* ========== quirky elements ========== */
+    .pull {
+      margin: 28px 0;
+      padding: 22px 26px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 18px;
+      font-size: clamp(20px, 3.4vw, 30px);
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      line-height: 1.3;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .pull::before {
+      content: "“";
+      position: absolute;
+      top: -10px;
+      left: 16px;
+      font-size: 80px;
+      color: var(--lime);
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+    .pull small {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: var(--lime);
+    }
+
+    .note {
+      margin: 16px 0;
+      padding: 12px 16px 12px 44px;
+      background: var(--yellow);
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      position: relative;
+      border: 2px solid #14120a;
+      box-shadow: 3px 3px 0 #14120a;
+      transform: rotate(-.3deg);
+    }
+    .note::before {
+      content: "✏️";
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      font-size: 18px;
+    }
+
+    .arearu {
+      margin: 22px 0;
+      padding: 18px 22px;
+      background: var(--red-soft);
+      border-radius: 14px;
+      border-left: 6px solid var(--red);
+    }
+    .arearu strong {
+      display: block;
+      color: var(--red);
+      font-weight: 1000;
+      font-size: 13px;
+      letter-spacing: .12em;
+      margin-bottom: 6px;
+    }
+    .arearu p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .mono {
+      margin: 22px 0;
+      padding: 20px 22px;
+      background:
+        linear-gradient(135deg, #f7faf3, #f0fbef);
+      border-radius: 16px;
+      border: 1px dashed rgba(22,131,59,.4);
+    }
+    .mono strong.tag {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: .14em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--green);
+      color: #fff;
+      margin-bottom: 10px;
+      font-weight: 1000;
+    }
+    .mono .lines {
+      font-size: 15.5px;
+      line-height: 1.85;
+    }
+    .mono .lines p {
+      margin: 0 0 6px;
+    }
+    .mono .lines em {
+      font-style: normal;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-left: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 22px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform .15s;
+      cursor: default;
+    }
+    .chip:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .takeaway {
+      margin: 28px 0;
+      padding: 18px 22px;
+      background: #fff;
+      border-radius: 14px;
+      border: 2px solid var(--ink);
+      font-weight: 800;
+      font-size: 15.5px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .takeaway::before {
+      content: "つまり、こういうこと";
+      display: block;
+      font-size: 11px;
+      letter-spacing: .16em;
+      color: var(--muted);
+      font-weight: 1000;
+      margin-bottom: 6px;
+    }
+
+    /* VS row */
+    .vs-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      margin: 18px 0;
+      align-items: stretch;
+    }
+    .vs-row > .col {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      box-shadow: var(--shadow-soft);
+    }
+    .vs-row > .col strong {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 1000;
+      font-size: 13px;
+      letter-spacing: .08em;
+    }
+    .vs-row > .col.bad strong { color: var(--red); }
+    .vs-row > .col.good strong { color: var(--green); }
+    .vs-row > .vs {
+      display: grid;
+      place-items: center;
+      font-weight: 1000;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ========== Toggle Demo (interactive) ========== */
+    .demo-toggle {
+      margin: 28px 0;
+      padding: 22px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .demo-toggle h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 1000;
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .toggle-row button {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      font-weight: 1000;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .toggle-row button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .toggle-row button:hover:not(.active) {
+      background: var(--lime);
+    }
+    .demo-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        linear-gradient(180deg, #2c8843, #1f6b34);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .demo-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(255,255,255,.5);
+      border-radius: 4px;
+    }
+    .demo-canvas::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: rgba(255,255,255,.5);
+    }
+    .demo-canvas .center-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18%;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255,255,255,.5);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .demo-canvas .player {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: left .8s cubic-bezier(.25, .9, .3, 1.1), top .8s cubic-bezier(.25, .9, .3, 1.1);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 1000;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.3);
+    }
+    .demo-canvas .player.team-a { background: #d92525; }
+    .demo-canvas .player.team-b { background: #fff; color: #111; }
+    .demo-canvas .ball-icon {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      transition: left .8s cubic-bezier(.25, .9, .3, 1.1), top .8s cubic-bezier(.25, .9, .3, 1.1);
+      background: radial-gradient(circle at 30% 30%, #fff 0 35%, #111 36% 50%, #fff 51% 65%, #111 66%);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,.4);
+    }
+    .demo-caption {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-height: 48px;
+    }
+
+    /* ========== Quiz ========== */
+    .quiz {
+      margin: 32px 0;
+      padding: 28px clamp(20px, 3vw, 36px);
+      background: linear-gradient(135deg, #fff, #fdf8ff);
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--purple);
+    }
+    .quiz h3 {
+      margin: 0 0 4px !important;
+      font-size: 22px !important;
+      font-weight: 1000 !important;
+    }
+    .quiz h3::before { display: none; }
+    .quiz .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .quiz-question {
+      margin-bottom: 14px;
+    }
+    .quiz-question.hidden { display: none; }
+    .quiz-question .q-text {
+      font-size: 16px;
+      font-weight: 1000;
+      margin-bottom: 10px;
+    }
+    .quiz-question .q-num {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      letter-spacing: .1em;
+    }
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+    .quiz-option {
+      padding: 12px 14px;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: left;
+      transition: all .15s;
+    }
+    .quiz-option:hover {
+      background: var(--yellow);
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .quiz-result {
+      display: none;
+      padding: 22px;
+      background: linear-gradient(135deg, #1a2a1d, #0c1d10);
+      color: #fff;
+      border-radius: 16px;
+      margin-top: 12px;
+    }
+    .quiz-result.show { display: block; animation: pop .5s; }
+    @keyframes pop {
+      0% { transform: scale(.8); opacity: 0; }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .quiz-result .type-emoji {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .quiz-result .type-name {
+      font-size: 22px;
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      margin-bottom: 4px;
+    }
+    .quiz-result .type-tag {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: .14em;
+      background: var(--lime);
+      color: #0c1d10;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      font-weight: 1000;
+    }
+    .quiz-result .type-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255,255,255,.85);
+      margin: 0 0 12px;
+    }
+    .quiz-result .type-recommend {
+      padding: 12px;
+      background: rgba(255,255,255,.08);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .quiz-result button {
+      margin-top: 14px;
+      padding: 8px 14px;
+      border: 1.5px solid #fff;
+      background: transparent;
+      color: #fff;
+      border-radius: 999px;
+      font-weight: 1000;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .quiz-progress {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .quiz-progress .dot {
+      flex: 1;
+      height: 4px;
+      background: rgba(0,0,0,.1);
+      border-radius: 2px;
+      transition: background .3s;
+    }
+    .quiz-progress .dot.active { background: var(--purple); }
+
+    /* ========== Tactical Board (stage 2) ========== */
+    .tactical-board {
+      margin: 28px 0;
+      padding: 24px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .tactical-board h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 1000;
+    }
+    .tactical-board .sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .formation-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .formation-tab {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      font-weight: 1000;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .formation-tab.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .formation-tab:hover:not(.active) {
+      background: var(--lime);
+    }
+    .formation-pitch {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5/7;
+      max-width: 360px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #2c8843, #1f6b34);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .formation-pitch::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px solid rgba(255,255,255,.4);
+    }
+    .formation-pitch::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2px;
+      background: rgba(255,255,255,.4);
+    }
+    .formation-pitch .penalty {
+      position: absolute;
+      left: 25%;
+      width: 50%;
+      height: 16%;
+      border: 2px solid rgba(255,255,255,.4);
+    }
+    .formation-pitch .penalty.top { top: 6px; border-top: none; }
+    .formation-pitch .penalty.bottom { bottom: 6px; border-bottom: none; }
+    .formation-pitch .center-c {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22%;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255,255,255,.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .formation-pitch .p {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 1000;
+      transform: translate(-50%, -50%);
+      transition: left .6s cubic-bezier(.3, .8, .3, 1.1), top .6s cubic-bezier(.3, .8, .3, 1.1);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3);
+    }
+    .formation-info {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    .formation-info strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 1000;
+      color: var(--red);
+    }
+
+    /* ========== xG Bar ========== */
+    .xg-demo {
+      margin: 24px 0;
+      padding: 22px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .xg-demo h4 { margin: 0 0 12px; font-size: 16px; font-weight: 1000; }
+    .xg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .xg-card {
+      padding: 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .xg-card .scene {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      min-height: 36px;
+    }
+    .xg-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(0,0,0,.06);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .xg-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--lime));
+      border-radius: 6px;
+      transition: width 1.2s cubic-bezier(.3, .9, .3, 1);
+      width: 0;
+    }
+    .xg-value {
+      font-size: 18px;
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      color: var(--green-dark);
+    }
+
+    /* ========== Press Heatmap ========== */
+    .press-demo {
+      margin: 24px 0;
+      padding: 22px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .press-demo h4 { margin: 0 0 6px; font-size: 16px; font-weight: 1000; }
+    .press-demo .sub { color: var(--muted); font-size: 13px; font-weight: 700; margin: 0 0 12px; }
+    .press-zones {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 5/7;
+      margin: 0 auto;
+      background: #1f6b34;
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .press-zone {
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 1000;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,.4);
+      border-radius: 4px;
+      transition: background .4s;
+    }
+    .press-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .press-controls button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      font-weight: 1000;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .press-controls button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .press-info {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .press-info strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 1000;
+    }
+
+    /* ========== Glossary ========== */
+    .glossary {
+      margin: 28px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .glossary-item {
+      padding: 14px;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .glossary-item:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .glossary-item .term {
+      font-size: 14px;
+      font-weight: 1000;
+      margin-bottom: 4px;
+    }
+    .glossary-item .term::after {
+      content: " ▾";
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .glossary-item.open .term::after { content: " ▴"; }
+    .glossary-item .def {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      line-height: 1.6;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .glossary-item.open .def { display: block; }
+
+    /* ========== Summary cards ========== */
+    .summary {
+      margin: 64px 0 0;
+    }
+    .summary-shell {
+      padding: 36px clamp(22px, 4vw, 44px);
+      background: linear-gradient(135deg, #1a2a1d, #07110b);
+      color: #fff;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+    .summary-shell h2 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: -.04em;
+      font-weight: 1000;
+      line-height: 1.05;
+    }
+    .summary-shell h2 .em { color: var(--lime); }
+    .summary-shell .lead-text {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: rgba(255,255,255,.75);
+      font-weight: 700;
+    }
+    .summary-cards {
+      display: grid;
+      gap: 12px;
+    }
+    .summary-card {
+      padding: 18px 22px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--lime);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform .3s;
+    }
+    .summary-card:hover {
+      background: rgba(255,255,255,.1);
+      transform: translateX(4px);
+    }
+    .summary-card:hover::before {
+      transform: scaleY(1);
+    }
+    .summary-card .num {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: var(--lime);
+      font-weight: 1000;
+      margin-bottom: 6px;
+    }
+    .summary-card .phrase {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .summary-card .desc {
+      font-size: 13.5px;
+      color: rgba(255,255,255,.7);
+      font-weight: 600;
+      line-height: 1.6;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s;
+    }
+    .summary-card.open .desc {
+      max-height: 200px;
+      margin-top: 4px;
+    }
+    .summary-card .toggle {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      color: rgba(255,255,255,.4);
+      font-size: 12px;
+      letter-spacing: .12em;
+    }
+
+    /* ========== Mission ========== */
+    .mission-block {
+      margin: 64px 0 0;
+      padding: 32px clamp(22px, 4vw, 40px);
+      border-radius: 26px;
+      background:
+        linear-gradient(135deg, #fffdf7, #f4ffe7);
+      border: 2px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+    .mission-block h2 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 4vw, 36px);
+      letter-spacing: -.03em;
+      font-weight: 1000;
+    }
+    .mission-block .sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .mission-list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+    .mission {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--ink);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .15s;
+    }
+    .mission:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+    .mission input[type=checkbox] {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      margin: 2px 0 0;
+      accent-color: var(--green);
+    }
+    .mission input:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .note-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px dashed var(--ink);
+    }
+    .note-box strong {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 1000;
+    }
+    .note-box textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      resize: vertical;
+    }
+    .small-btn {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      font-weight: 1000;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: all .1s;
+    }
+    .small-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+
+    /* Read badge */
+    .badge-block {
+      margin: 32px 0 0;
+      padding: 28px;
+      background: linear-gradient(135deg, #fff7d6, #ffe35a);
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--ink);
+      text-align: center;
+    }
+    .badge-block h3 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 1000;
+      letter-spacing: -.02em;
+    }
+    .badge-block p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .badge-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, #fff 0 35%, #111 36% 50%, #fff 51% 65%, #111 66%);
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      animation: spin 5s linear infinite;
+    }
+    .badge-block.locked .badge-icon {
+      filter: grayscale(1) brightness(.7);
+      animation: none;
+    }
+    .badge-block.locked h3::after {
+      content: " 🔒";
+    }
+
+    /* ========== Q&A ========== */
+    .qa {
+      margin: 56px 0 0;
+    }
+    .qa h2 {
+      margin: 0 0 4px;
+      font-size: clamp(24px, 4vw, 32px);
+      letter-spacing: -.03em;
+      font-weight: 1000;
+    }
+    .qa-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    details.qa-item {
+      margin: 8px 0;
+      padding: 14px 18px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    details.qa-item[open] {
+      background: #fffef0;
+    }
+    details.qa-item summary {
+      cursor: pointer;
+      font-weight: 1000;
+      font-size: 15.5px;
+      list-style: none;
+    }
+    details.qa-item summary::-webkit-details-marker { display: none; }
+    details.qa-item summary::before {
+      content: "Q. ";
+      color: var(--blue);
+      font-weight: 1000;
+    }
+    details.qa-item[open] summary::after {
+      content: "▲";
+      float: right;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    details.qa-item:not([open]) summary::after {
+      content: "▼";
+      float: right;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    details.qa-item p {
+      margin: 12px 0 0;
+      font-size: 15px;
+      line-height: 1.85;
+    }
+    details.qa-item p::before {
+      content: "A. ";
+      color: var(--green);
+      font-weight: 1000;
+      margin-right: 4px;
+    }
+
+    /* ========== footer ========== */
+    .footer {
+      margin: 64px 0 0;
+      padding: 56px 0 64px;
+      background:
+        linear-gradient(180deg, rgba(246,247,239,0), rgba(0,0,0,.85)),
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.3), transparent 18rem),
+        linear-gradient(135deg, #0c6b35, #07110b);
+      color: #fff;
+    }
+    .footer h2 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5.5vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      font-weight: 1000;
+    }
+    .footer h2 span { color: var(--lime); }
+    .footer p {
+      max-width: 720px;
+      margin: 0 0 20px;
+      color: rgba(255,255,255,.86);
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+    .final-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 1000;
+      box-shadow: 0 12px 30px rgba(0,0,0,.3);
+      font-size: 15px;
+    }
+    .footer .sources {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,.18);
+      font-size: 12.5px;
+      color: rgba(255,255,255,.6);
+    }
+    .footer .sources a {
+      color: var(--lime);
+      text-decoration: none;
+    }
+
+    /* sticky nav */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: saturate(160%) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+    .nav-scroll a {
+      flex: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+      transition: all .15s;
+    }
+    .nav-scroll a:hover, .nav-scroll a.current { background: var(--lime); border-color: var(--ink); }
+    .nav-scroll a.s2 { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .nav-scroll a.s2:hover { background: var(--red); }
+
+    /* easter egg toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 24px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      font-weight: 1000;
+      font-size: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.3);
+      z-index: 1000;
+      opacity: 0;
+      transition: all .4s cubic-bezier(.3, .9, .3, 1.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast .icon {
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* fade in on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .6s, transform .6s;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== Empathy 3 layers (chap 10) ========== */
+    .empathy-stack {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .empathy-layer {
+      padding: 18px 20px;
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      border: 1.5px solid var(--ink);
+    }
+    .empathy-layer:hover {
+      transform: translateX(4px);
+    }
+    .empathy-layer .level {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 1000;
+      letter-spacing: .14em;
+      margin-bottom: 6px;
+    }
+    .empathy-layer .head {
+      font-size: 16px;
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      margin-bottom: 6px;
+    }
+    .empathy-layer .body {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .empathy-layer.shallow {
+      background: #f0f4f8;
+    }
+    .empathy-layer.shallow .level { background: #c5d2dd; color: #2c3e50; }
+    .empathy-layer.proj {
+      background: #fff1df;
+    }
+    .empathy-layer.proj .level { background: var(--orange); color: #fff; }
+    .empathy-layer.deep {
+      background: linear-gradient(135deg, #fffdf7, var(--lime));
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .empathy-layer.deep .level { background: var(--ink); color: var(--lime); }
+    .empathy-layer.deep .head { font-size: 18px; }
+
+    /* ========== Reflection card (chap 10) ========== */
+    .reflect-card {
+      margin: 26px 0;
+      padding: 24px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .reflect-card h4 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 1000;
+    }
+    .reflect-card .sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .reflect-prompts {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .reflect-prompt {
+      padding: 12px 14px;
+      background: var(--paper);
+      border-radius: 10px;
+      border-left: 4px solid var(--purple);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .reflect-prompt small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .reflect-card textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      resize: vertical;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .reflect-card .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ========== Reaction prompt (mini quiz inside chap 10) ========== */
+    .reaction-board {
+      margin: 26px 0;
+      padding: 24px;
+      background: linear-gradient(135deg, #f5f0ff, #fff);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--purple);
+    }
+    .reaction-board h4 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 1000;
+    }
+    .reaction-board .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .reaction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .reaction-item {
+      padding: 14px 14px;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .reaction-item:hover {
+      background: var(--lime);
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .reaction-item.picked {
+      background: var(--ink);
+      color: #fff;
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--lime);
+    }
+    .reaction-item .emoji {
+      font-size: 18px;
+      margin-right: 4px;
+    }
+    .reaction-result {
+      display: none;
+      margin-top: 16px;
+      padding: 18px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 12px;
+    }
+    .reaction-result.show { display: block; animation: pop .4s; }
+    .reaction-result .label {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 10px;
+      letter-spacing: .14em;
+      font-weight: 1000;
+      margin-bottom: 8px;
+    }
+    .reaction-result h5 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 1000;
+    }
+    .reaction-result p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: rgba(255,255,255,.85);
+      font-weight: 700;
+    }
+
+    /* If-Then card */
+    .ifthen {
+      margin: 22px 0;
+      padding: 18px 20px;
+      background: linear-gradient(90deg, #1a2a1d, #07110b);
+      color: #fff;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+    .ifthen .if {
+      color: var(--lime);
+      font-weight: 1000;
+      letter-spacing: .04em;
+    }
+    .ifthen .then {
+      color: var(--yellow);
+      font-weight: 1000;
+      letter-spacing: .04em;
+    }
+
+    /* warning note (non-yellow variant) */
+    .gentle-warn {
+      margin: 22px 0;
+      padding: 16px 20px;
+      background: var(--purple-soft);
+      border-radius: 12px;
+      border-left: 4px solid var(--purple);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    .gentle-warn strong {
+      display: block;
+      color: var(--purple);
+      font-size: 12px;
+      letter-spacing: .14em;
+      margin-bottom: 4px;
+      font-weight: 1000;
+    }
+
+    @media (max-width: 620px) {
+      .hero { padding: 22px 0 8px; }
+      .hero-shell { border-radius: 22px; padding: 22px; }
+      .opening { padding: 18px; }
+      .chapter-header { gap: 12px; }
+      .chapter-num { width: 52px; height: 52px; font-size: 24px; border-radius: 14px; }
+      .pull { padding: 18px; }
+      .pull::before { font-size: 60px; }
+      .vs-row { grid-template-columns: 1fr; }
+      .vs-row > .vs { padding: 4px 0; }
+      .mission-block { padding: 22px; box-shadow: 5px 5px 0 var(--ink); }
+      .stage-buttons { grid-template-columns: 1fr !important; }
+      .stage2-banner::before { font-size: 40px; }
+      .xg-row { grid-template-columns: 1fr; }
+      .reaction-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="cursor-ball" id="cursorBall"></div>
+
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="hero-shell">
+        <div class="eyebrow" id="eyebrow"><span class="ball">⚽</span> サッカー観戦のはじめかた</div>
+        <h1>サッカー、見たことないんですけど、<br><span class="green">楽しめますか</span><span class="marker">？</span></h1>
+        <p class="lead">結論からいうと、楽しめます。むしろ「ルールよくわかってない人」のほうが、あの空間を素直に味わえる説まである。</p>
+        <p class="byline">— ようこそ、観戦という名の沼へ。</p>
+      </div>
+
+      <div class="opening">
+        <p>はじめに、よく聞かれることをまとめておきます。</p>
+        <div class="dialog" id="heroDialog">
+          <div class="bubble q">ルール全然知らないんですけど、行っていいですか？</div>
+          <div class="bubble a">どうぞ。隣の人もたぶん半分くらいしか把握してません。</div>
+          <div class="bubble q">90分も集中できる気がしないです。</div>
+          <div class="bubble a">大丈夫です。集中する必要ない。むしろ集中しっぱなしの人、いません。</div>
+          <div class="bubble q">点が入らなかったら、つまらなくないですか？</div>
+          <div class="bubble a">それが、入らないからこそ面白い、みたいなことが起きます。理屈じゃないやつ。</div>
+        </div>
+        <p>……というわけで、これは「サッカーをいかに楽しむか」のメモです。<strong>網羅的に勉強したい人向けではありません。</strong>「なんとなく気になってる」「友だちに誘われた」「推しの選手だけ見たい」、そういう温度の人のためのものです。</p>
+        <p>サッカーの楽しみ方は、本当に自由です。ボールの行方を追ってもいいし、応援を浴びるだけでもいいし、選手の表情だけ見て帰ってもいい。「正しい見方」とかは、ない。ないんだけど、<strong>「こういう見方もあるよ」っていう補助線</strong>を何本か引いておくと、同じ90分でも見えるものがちょっとずつ増えていく。それで終わりです。</p>
+      </div>
+
+      <!-- Stage selector -->
+      <div class="stage-select">
+        <h3>🎯 3つのステージがあります</h3>
+        <p>気分と熟練度で、どこから読んでもOK。</p>
+        <div class="stage-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
+          <a href="#play" class="stage-btn s1">
+            <span class="tag">STAGE 1</span>
+            <strong>はじめての観戦編</strong>
+            <span class="desc">ルールよくわかってない人。誘われて行く人。</span>
+          </a>
+          <a href="#stage2" class="stage-btn s2">
+            <span class="tag">STAGE 2</span>
+            <strong>背伸びの分析編</strong>
+            <span class="desc">もう一段深く見たい人。</span>
+          </a>
+          <a href="#stage3" class="stage-btn s2" style="background: linear-gradient(135deg, rgba(117,82,207,.3), rgba(117,82,207,.1));">
+            <span class="tag" style="background: var(--purple); color: #fff;">STAGE 3</span>
+            <strong>自己観察編</strong>
+            <span class="desc">サッカーで自分を知る人。</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-nav" aria-label="目次">
+    <div class="container nav-scroll" id="navScroll">
+      <a href="#play">① ピッチ</a>
+      <a href="#stadium">② 現地</a>
+      <a href="#context">③ 背景</a>
+      <a href="#discovery">④ 自分</a>
+      <a href="#summary">まとめ</a>
+      <a href="#stage2" class="s2">★ 背伸び編</a>
+      <a href="#stage3" class="s2" style="background: var(--purple);">★ 自己観察編</a>
+      <a href="#mission">ミッション</a>
+      <a href="#qa">Q&A</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- =========== Chapter 1 =========== -->
+    <section class="chapter green-theme" id="play">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">1</div>
+          <div>
+            <h2>ピッチで起きてることを見る</h2>
+            <p class="chapter-sub">いちばん王道。でも、王道のなかにも抜け道がある。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>まずは、ピッチを見ます。当たり前です。サッカーなので。</p>
+          <p>でも「ピッチを見る」って言われても、結構困りませんか。22人もいる。ボールも動く。みんな走ってる。どこ見ればいいんだよ、と。</p>
+
+          <p class="note">そう、これがサッカー観戦の最初の壁。「画面が広すぎる問題」。テレビなら勝手にカメラが寄ってくれるけど、スタジアムは全部自分で選ばないといけない。</p>
+
+          <p>なので、見る対象を1個ずつ分けていきます。気になったやつだけ拾えばOK。</p>
+
+          <h3>ボールを見る（ベーシック中のベーシック）</h3>
+          <p>まずはボール。これは誰でもできる。サッカー観戦のスタートはここで全然いい。</p>
+          <p>見るときに、こういう問いを持つと面白くなります。</p>
+          <ul>
+            <li><strong>「いま、ボールはどっちに進んでる？」</strong> ← 攻撃の方向がわかる</li>
+            <li><strong>「どこで失った？」</strong> ← だいたいそこから相手のチャンスが始まる</li>
+            <li><strong>「ゴール前に入った？」</strong> ← 入ったら声出る、入らなかったらため息</li>
+          </ul>
+          <p>これだけで、もう十分にサッカーを見ています。胸張ってください。</p>
+
+          <h3>でも、玄人はボールを見ない説</h3>
+          <p>ここでちょっと裏技。<strong>ボールから目を離すと、急にサッカーが立体になる。</strong></p>
+          <p>たとえば、ボールが右サイドにある時、左サイドの選手は何をしてるか。たぶん、走ってるか、歩いてるか、止まってる。そのどれかをやってます。で、そこに意味がある。</p>
+
+          <!-- Interactive demo -->
+          <div class="demo-toggle reveal">
+            <h4>🎬 試してみる：ボールを見るパターン vs ボールから目を離すパターン</h4>
+            <div class="toggle-row">
+              <button class="active" data-demo="ball">ボールだけ見る</button>
+              <button data-demo="off-ball">ボール以外を見る</button>
+            </div>
+            <div class="demo-canvas" id="demoCanvas">
+              <div class="center-circle"></div>
+              <!-- players placed by JS -->
+            </div>
+            <div class="demo-caption" id="demoCaption">右サイドでボール保持中。攻撃側がパスを回しています。</div>
+          </div>
+
+          <div class="mono">
+            <strong class="tag">観戦中のモノローグ</strong>
+            <div class="lines">
+              <p>「ボールが右に展開された……」</p>
+              <p>「あ、左サイドの選手が一回止まった」 <em>← ここ大事</em></p>
+              <p>「で、相手が油断したタイミングで急にダッシュ」</p>
+              <p>「裏に抜けて、ロングパス、ドンピシャ」</p>
+              <p>「やば、いまの何？ もう一回見せて」 <em>← だいたいリプレイは流れない</em></p>
+            </div>
+          </div>
+
+          <p>「止まる→走る」の落差で相手をハメる。これがわかると、サッカーが急に頭脳ゲームになります。<strong>パスを出した人より、パスを呼び込んだ人がすごい。</strong>そういう日もある。</p>
+
+          <h3>場所（スペース）を見る</h3>
+          <p>ピッチを「人」じゃなくて「場所」で見るのも、めちゃくちゃ面白い。</p>
+          <p>サッカーって、雑にいうと<strong>「人がいない場所の取り合い」</strong>です。ボールを前に運ぶには、誰もいない場所を見つけて、そこを使う必要がある。逆に守るチームは、その場所を埋めにいく。</p>
+
+          <div class="vs-row">
+            <div class="col bad"><strong>守備側のいい状態</strong>選手と選手の間が狭い。相手にスペースを使わせない。ボールを持っても、前に出せない。</div>
+            <div class="vs">VS</div>
+            <div class="col good"><strong>攻撃側のいい状態</strong>選手と選手の間が広い。ぽっかり空いた場所がある。そこに走り込めば、チャンス。</div>
+          </div>
+
+          <p>「あ、いまここが空いた」って気づけるようになると、ゴールが入る前から「これ入りそうだな」が見えてきます。<strong>未来が見える。これが快感。</strong></p>
+
+          <h3>1対1（マッチアップ）を見る</h3>
+          <p>22人を全員見るのは無理なので、おすすめは<strong>「1対1のペアを1組だけ決めて、そこをずっと見る」</strong>方法。</p>
+          <p>たとえば、相手チームの足の速いウイング（FW寄りのサイドの選手）と、こっちのサイドバック（DFのサイドの選手）。この2人は、ほぼ90分間、ずっとバチバチやってます。</p>
+
+          <div class="arearu">
+            <strong>あるある</strong>
+            <p>同じ相手に2回くらい抜かれた選手が、3回目で意地でも止めにいって、ファウル覚悟で削る。観客「うおおお」。本人「すいません」って手を上げる。あのちょっと申し訳なさそうな手の上げ方、好きすぎる。</p>
+          </div>
+
+          <p>1対1を見続けると、その2人の<strong>「物語」</strong>が90分の中に勝手に立ち上がります。完全にミニドラマ。</p>
+
+          <h3>守備のすごさは、すごく地味</h3>
+          <p>サッカーで派手に見えるのは、やっぱりゴールとかドリブル突破とか、攻撃のシーン。でも、<strong>本当にすごい守備って、何も起きてないように見える。</strong></p>
+          <p>「あ、いま危なかったよね？」って思った瞬間、もうDFが先回りしてて、結果的に何も起きずに終わる。これ、実はめちゃくちゃ高度なことをやってます。</p>
+
+          <p class="note">守備がうまいチームを見ると「あれ？ なんかピンチが少ないな」って感じる。それは偶然じゃない。ピンチが起きないように、起きる前に消してる。地味だけど、職人技。</p>
+
+          <h3>セットプレー（CKとかFKとか）は、お祭り</h3>
+          <p>コーナーキックとフリーキック。<strong>ここはサッカー観戦の中でいちばん「集中するボーナスタイム」</strong>です。なぜならボールが止まってるから。誰でも追える。</p>
+          <p>見どころは、こういうところ。</p>
+          <ul>
+            <li>誰が蹴る？（蹴る人で、コースが変わる）</li>
+            <li>ゴール前に何人入った？（多ければ多いほど期待値↑）</li>
+            <li>キッカーの軸足、どっち向き？（カーブか、まっすぐか）</li>
+            <li>そして、こぼれ球（実はゴールの半分くらいは、こぼれ球から）</li>
+          </ul>
+          <p>ボールが蹴られた瞬間、観客が一斉に立ち上がる。その瞬間がすでに楽しい。</p>
+
+          <h3>監督とベンチを見ると、急に大人の世界</h3>
+          <p>選手じゃなくて、監督を見るのもおすすめ。<strong>あの人だけ動いてないようで、めちゃくちゃ働いてます。</strong></p>
+          <p>身振り手振りで指示出して、選手呼んで何か言って、ボード持ち出して図を描いて。後半30分、いきなり3人くらいまとめて交代する瞬間とかあって、そこで試合が変わったりする。</p>
+
+          <div class="arearu">
+            <strong>あるある</strong>
+            <p>監督が腕を組んでじっと立ってるシーン。あれ、何も指示してないわけじゃなくて、全部見てから次の手を考えてる時間。「動かない=何もしてない」じゃないのは、サッカーも仕事も同じです。</p>
+          </div>
+
+          <div class="pull">
+            ボールから目を離すと、<br>サッカーは急に立体になる。
+            <small>— ピッチを見るときの、いちばん効く呪文</small>
+          </div>
+
+          <div class="takeaway">
+            ピッチ全体を理解しようとしなくていい。<strong>1人、1場面、1つの音だけ</strong>でも、サッカー観戦としては十分すぎます。むしろ、それが正解。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 2 =========== -->
+    <section class="chapter blue-theme" id="stadium">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">2</div>
+          <div>
+            <h2>スタジアムを浴びる</h2>
+            <p class="chapter-sub">ピッチを見るのが「観戦」なら、これは「体験」。両方ある。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>正直に言います。<strong>スタジアムって、たぶん思ってるより全然うるさいです。</strong></p>
+          <p>テレビで見てるサッカー中継って、解説の声が乗ってるから上品に聞こえるんですけど、現地は違う。ボールを蹴る音、笛、選手の声、太鼓、チャント、観客のため息、急なざわめき、急な静けさ、急な爆発。全部生で、全部同時に来ます。</p>
+
+          <p class="note">音だけで、「あ、いまピンチだ」「あ、いまチャンスっぽい」がだいたいわかるようになる。何も見てなくても。これがマジで不思議。</p>
+
+          <h3>音は、思った以上に情報</h3>
+          <p>意識しないと聞き流しちゃうけど、<strong>サッカーって、音のスポーツ</strong>でもあります。</p>
+          <p>たとえばこういう音。</p>
+          <div class="chips">
+            <span class="chip">⚽ ボールを蹴る音</span>
+            <span class="chip">🎵 笛</span>
+            <span class="chip">📣 選手の声</span>
+            <span class="chip">👏 拍手</span>
+            <span class="chip">😮‍💨 ため息</span>
+            <span class="chip">🌊 ざわめき</span>
+            <span class="chip">🎉 歓声</span>
+            <span class="chip">🤐 突然の沈黙</span>
+          </div>
+          <p>特に「ため息」と「歓声」のあいだのグラデーションが、すごい。「おしい！」と「おしくない」のあいだに、人間の感情の繊細な層がある。スタジアムにいると、それがダイレクトに浴びれます。</p>
+
+          <h3>応援は、見てるだけでも楽しい</h3>
+          <p>ゴール裏（応援する人たちが集まる場所）の応援、すごいです。チャント（応援歌）を声を揃えて歌ってて、太鼓があって、旗が振られてて、人が跳ねてる。文化祭みたい。文化祭が90分続く。</p>
+          <p>「自分は歌わなくていいの？」とよく聞かれますが、<strong>歌わなくていいです。</strong>聞いてるだけで楽しい。気が向いたら、手拍子だけしててもいい。だんだん体が乗ってくる人もいるし、最後まで静かに浴びる人もいる。どっちも観戦。</p>
+
+          <h3>席は、見え方が全部違う</h3>
+          <p>これ、知らないとびっくりするんですけど、<strong>席によって、観てるスポーツがほぼ別物です。</strong></p>
+
+          <div class="vs-row">
+            <div class="col"><strong>ゴール裏</strong>応援の中心。試合を見るというより「参加する」場所。一体感がすごい。立ちっぱなし覚悟。</div>
+            <div class="vs">／</div>
+            <div class="col"><strong>メイン・バック</strong>試合全体が俯瞰で見える。戦術とか、選手の動き出しとかがいちばんわかる。座って見たい人向け。</div>
+          </div>
+
+          <p>初めての観戦なら、<strong>ピッチ全体が見えるメインかバックの上段あたり</strong>が個人的におすすめです。応援を遠くから音として浴びつつ、ピッチも全部見える。バランスがいい。</p>
+
+          <h3>スタグル（スタジアムグルメ）</h3>
+          <p>これがあるから、<strong>サッカーを見に来てるのか、ご飯を食べに来てるのかわからなくなる時間。</strong>でもそれでいい。</p>
+          <p>その日の対戦相手にちなんだメニューがあったり、地元の名物が出てたり、なんかよくわからない巨大な肉が売ってたり。<strong>行列の長さで人気がわかる。</strong>並んでる時間も含めてイベント。</p>
+
+          <div class="arearu">
+            <strong>あるある</strong>
+            <p>「試合前にビール2杯目いっちゃう」「食べきれない量のからあげを買う」「結局、後半に売店をもう一回偵察する」。これがスタジアム。</p>
+          </div>
+
+          <h3>マスコット、わりと働いてる</h3>
+          <p>各チームにマスコット（ゆるキャラ的なやつ）がいます。試合前、ピッチを横切って手を振り、子どもと写真を撮り、たまに踊り、ゴール後にめちゃくちゃ喜ぶ。<strong>あの中の人、実は1試合で結構な距離を歩いてます。</strong></p>
+          <p>初観戦の人にこそ見てほしい。「サッカーを見に来た」というより「お祭りに来た」感覚に切り替わるから。</p>
+
+          <h3>大型ビジョンも、観戦の一部</h3>
+          <p>ピッチ脇にある大型ビジョン。あれ、思ってる以上に役立ちます。<strong>「いま何が起きたかわからなかった」という時、リプレイが流れるから。</strong></p>
+          <p>あと、ゴールが決まった時の選手紹介の演出、めっちゃテンション上がります。名前と顔が大きく出る、あれ。「あ、こいつか」って初めて顔覚えたりする。</p>
+
+          <div class="pull">
+            観るんじゃなくて、浴びる。<br>それがスタジアム。
+            <small>— テレビでは絶対に再現できない</small>
+          </div>
+
+          <div class="takeaway">
+            <strong>初観戦は、ピッチを見ようとしなくていい。</strong>音、応援、空気、ご飯、人の動き。全部「観戦」です。気づいたら90分経ってます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 3 =========== -->
+    <section class="chapter orange-theme" id="context">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">3</div>
+          <div>
+            <h2>背景を重ねて、もう一段深く見る</h2>
+            <p class="chapter-sub">ちょっと知ってるだけで、同じプレーが急に重くなる。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>これは中級編です。なんですけど、難しい話ではない。<strong>「ちょっと事前に知っておくと、見え方が3倍変わる」</strong>という、コスパのいい話です。</p>
+          <p>サッカーって、その日の試合だけが試合じゃない。選手にもチームにも、これまでがある。それを知ってると、目の前のプレー1つに、勝手にエピソードが乗っかってくる。</p>
+
+          <h3>古巣対決：これがいちばん効く</h3>
+          <p>「古巣対決」というワードを覚えて帰ってください。<strong>かつて所属していたチームと対戦すること。</strong>これが、めちゃくちゃ効く。</p>
+          <p>具体的にどう効くかというと、こうです。</p>
+
+          <div class="mono">
+            <strong class="tag">古巣対決の流れ</strong>
+            <div class="lines">
+              <p>試合前。元チームのサポーターから拍手。本人、ちょっと頭を下げる。</p>
+              <p>キックオフ。普通に試合する。</p>
+              <p>前半30分、自分でゴールを決める。</p>
+              <p>……ここで、<strong>あえて喜ばない選手もいる。</strong> <em>← これがやばい</em></p>
+              <p>「お世話になったチームに対してガッツポーズはちょっと」って気持ち。</p>
+              <p>でもチームメイトが寄ってきてハグする。本人は照れ笑い。</p>
+              <p>試合後、両チームのサポーターから拍手。</p>
+            </div>
+          </div>
+
+          <p>これ、事前に「あの人、もともとあのチームの選手だったんだ」って知ってるだけで、ゴールシーンの意味が全然違ってきます。<strong>知識じゃなくて、感情の話。</strong></p>
+
+          <h3>復帰戦：最初のボールタッチで泣ける</h3>
+          <p>怪我で長期離脱してた選手が、何ヶ月かぶりに試合に出てくる、これも超強い。</p>
+          <p>見どころは、<strong>「最初のボールタッチ」</strong>。久々のピッチで、最初のパスを受けるシーン。あれ、本人もたぶん緊張してます。観客もちょっとざわざわする。で、無事にトラップが決まると、観客から自然に拍手が起こる。</p>
+          <p>初めてのスプリント、初めてのシュート、初めてのスライディング。「全部、最初」が積み重なっていく。<strong>復帰戦は、選手のキャリアの中の小さな再スタート。</strong>それを観客全員で見届けてる感じ、いいです。</p>
+
+          <h3>節目：100試合、誕生日、ラストゲーム</h3>
+          <p>たまに、選手にとっての特別な日に当たることがあります。</p>
+          <ul>
+            <li><strong>100試合出場、200試合出場</strong>：試合前にセレモニーがある</li>
+            <li><strong>誕生日</strong>：ゴールしたらケーキの絵文字みたいなパフォーマンスする選手もいる</li>
+            <li><strong>引退試合（ラストゲーム）</strong>：これに当たったらラッキー。泣く準備をしておく</li>
+          </ul>
+
+          <p class="note">引退試合、何が起きてもエモい。本人がゴールしたら泣ける。決めなくても泣ける。途中交代の瞬間、両チームの選手が拍手するシーンで泣ける。サッカー知らなくても泣ける。</p>
+
+          <h3>連勝中／連敗中のチームを見る</h3>
+          <p>これも観戦前にチェックしておくとよいやつ。<strong>そのチームが「いまどういう状態か」</strong>を1行でいいから知っておく。</p>
+          <ul>
+            <li>連勝中 → 選手の足取りが軽い、自信が表情に出る、ベンチも明るい</li>
+            <li>連敗中 → 序盤から固い、ミスのあとに引きずる、点が取れないと焦る</li>
+            <li>監督交代直後 → 選手の動きが変わる、新しいメンバーが起用される</li>
+          </ul>
+          <p>同じ選手でも、チームの状態でプレーが全然違って見えます。「今日、なんか落ち着いてプレーしてるな」と思ったら、そのチームは波に乗ってる。</p>
+
+          <h3>ライバル対決は、空気が違う</h3>
+          <p>「ダービー」とか「ライバル対決」って言われる試合は、開始前から空気がもう違います。<strong>キックオフ前の段階で、すでに試合が始まってる。</strong></p>
+          <p>そういう試合は、特別な何かが起こりやすい。普段おとなしいタイプの選手がやけに気合入ってたり、いつも冷静なベテランが珍しく感情を出したり。「今日は負けられない」が態度に出ます。</p>
+
+          <div class="arearu">
+            <strong>あるある</strong>
+            <p>ライバル戦は、引き分けても「負けてないだけマシ」みたいな空気になる。逆に、普段勝ってる相手に負けると、3日くらい引きずる。これがファン心理。</p>
+          </div>
+
+          <div class="pull">
+            背景を知ると、<br>1プレーが「その人の時間」になる。
+            <small>— サッカー観戦の沼ポイントその1</small>
+          </div>
+
+          <div class="takeaway">
+            試合前にX（Twitter）でチーム名を検索するだけで、だいたいの「文脈」が手に入ります。<strong>5分の予習で、90分の見え方が変わる。</strong>コスパ良すぎ。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 4 =========== -->
+    <section class="chapter purple-theme" id="discovery">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">4</div>
+          <div>
+            <h2>自分のなかに、何が残ったか</h2>
+            <p class="chapter-sub">最後はもう、戦術とか関係なく、自分の感想。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>ここまで、いろんな見方を紹介してきました。が、ぶっちゃけ<strong>いちばん大事なのはこれです。</strong></p>
+          <p>その日の試合で、自分の中に何が残ったか。</p>
+          <p>戦術がわからなくてもいい。選手の名前が覚えられなくてもいい。点が入らなくてもいい。<strong>「あの場面、なんか好きだったな」が1つあれば、その日の観戦は大成功です。</strong></p>
+
+          <h3>気になる選手を見つける</h3>
+          <p>初観戦の人に必ず聞くんですけど、「今日、誰か気になった選手いた？」って。だいたい全員、誰かしらいます。それは、こんな理由だったりする。</p>
+          <ul>
+            <li>なんとなく目で追っちゃう人がいた</li>
+            <li>走り方が好き</li>
+            <li>顔がいい（言っちゃう）</li>
+            <li>声がやたらでかい</li>
+            <li>チームメイトとの絡みが面白い</li>
+            <li>背番号が好きな数字だった</li>
+          </ul>
+          <p><strong>理由は何でもいい。</strong>「気になった」が観戦の入口になります。次の試合から、その選手を勝手に目で追うようになる。これが推し活のはじまり。</p>
+
+          <!-- Quiz -->
+          <div class="quiz reveal" id="quiz">
+            <h3>🪞 反応点ミラー（30秒）</h3>
+            <p class="sub">あなたはサッカーの「どこ」に反応してる？──趣味って実は、自分の内面が反応してる場所が人によって違います。3問で、その手がかりを探ります。</p>
+            <div class="quiz-progress">
+              <div class="dot active"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div class="quiz-question" data-q="0">
+              <div class="q-text"><span class="q-num">Q1</span>サッカーを見てて、なぜか毎回気になっちゃうのは？</div>
+              <div class="quiz-options">
+                <button class="quiz-option" data-score="play">選手の駆け引き、戦術、構造のうまさ</button>
+                <button class="quiz-option" data-score="stadium">スタジアム全体の熱気、応援の同期、空気感</button>
+                <button class="quiz-option" data-score="context">選手や監督の物語、苦労、これまでの背景</button>
+                <button class="quiz-option" data-score="discovery">なぜか気になる選手、説明できない好き</button>
+              </div>
+            </div>
+            <div class="quiz-question hidden" data-q="1">
+              <div class="q-text"><span class="q-num">Q2</span>映画や小説で、ぐっとくるのはどれ？</div>
+              <div class="quiz-options">
+                <button class="quiz-option" data-score="play">伏線が回収される、構造の美しさ</button>
+                <button class="quiz-option" data-score="stadium">音楽と映像で空気が一変する瞬間</button>
+                <button class="quiz-option" data-score="context">主人公が何度も挫折して立ち上がる過程</button>
+                <button class="quiz-option" data-score="discovery">説明できないけど、心に残ってしまう何か</button>
+              </div>
+            </div>
+            <div class="quiz-question hidden" data-q="2">
+              <div class="q-text"><span class="q-num">Q3</span>普段、自分が「これ好きかも」と思う瞬間は？</div>
+              <div class="quiz-options">
+                <button class="quiz-option" data-score="play">仕組みやルールの中に、賢い設計を見つけたとき</button>
+                <button class="quiz-option" data-score="stadium">人がたくさんいる場所で、自分も一部になれたとき</button>
+                <button class="quiz-option" data-score="context">時間をかけて積み上がっていく過程を見るとき</button>
+                <button class="quiz-option" data-score="discovery">うまく言葉にできないけど、ただ惹かれるとき</button>
+              </div>
+            </div>
+
+            <div class="quiz-result" id="quizResult">
+              <div class="type-emoji" id="typeEmoji">⚽</div>
+              <span class="type-tag" id="typeTag">あなたの反応点</span>
+              <div class="type-name" id="typeName">—</div>
+              <p class="type-desc" id="typeDesc">—</p>
+              <div class="type-recommend" id="typeRec">—</div>
+              <button id="quizReset">もう一度やってみる</button>
+            </div>
+          </div>
+
+          <p style="font-size: 14px; color: var(--muted); font-weight: 700; margin-top: -8px;">※これは「あなたはこういう人」という決めつけじゃなくて、「もしかしたら、こういう内面テーマが反応してるかも」という<strong>仮の補助線</strong>です。観戦を重ねるうちに、たぶん変わっていきます。</p>
+
+          <h3>拍手したくなった場面を覚えておく</h3>
+          <p>試合の中で、自分が思わず拍手したくなった場面。あれ、けっこう自分の好みが出ます。</p>
+          <ul>
+            <li>得点シーン → わかりやすい。みんな拍手する</li>
+            <li>必死のスライディングで止めた守備 → これに拍手した人、玄人</li>
+            <li>長い距離を全力で戻ってきた選手 → これに気づいた人、最高</li>
+            <li>惜しいシュート → 入らなかったけど、空気が震えた</li>
+            <li>交代で入った選手の最初の数分の勢い → なんかいい</li>
+          </ul>
+
+          <p class="note">自分が拍手したい場面を覚えておくと、自分が「サッカーの何が好きか」が見えてくる。守備が好きなのか、技術が好きなのか、必死さが好きなのか。これが意外とわかってない。</p>
+
+          <h3>空気が変わった瞬間を覚える</h3>
+          <p>これはちょっと玄人っぽい楽しみ方です。</p>
+          <p>サッカーの90分には、<strong>「空気が変わる瞬間」</strong>が何回かあります。それまでざわざわしてたスタジアムが、急にしんとなる。逆に、ずっと静かだった空気が、何かをきっかけに爆発する。</p>
+          <p>そのきっかけが、必ずしもゴールとは限らない。ただのパスミス1つで空気が変わることもあるし、選手1人の交代で全部が動き出すこともある。<strong>「あ、いま流れ変わった」</strong>って気づけると、サッカーが急に音楽みたいに聞こえます。</p>
+
+          <h3>帰り道に話したくなる場面を持ち帰る</h3>
+          <p>これが結局、いちばん大事。</p>
+          <p>帰りの電車で、隣にいる人に「今日のあれ、見た？」って言いたくなる場面。それが1個あれば、その日の観戦は完璧です。一緒に行った人がいるなら、その話で帰り道がもう1試合分くらい楽しい。</p>
+
+          <div class="mono">
+            <strong class="tag">帰り道で出る台詞 ベスト3</strong>
+            <div class="lines">
+              <p>「あの場面、なんで決まらなかったんだろうね」</p>
+              <p>「あの選手、めっちゃ走ってたよね」</p>
+              <p>「次、いつ行く？」 <em>← これが出たら、もう沼</em></p>
+            </div>
+          </div>
+
+          <div class="pull">
+            理解より先に、<br>「好き」があっていい。
+            <small>— これがいちばん効く</small>
+          </div>
+
+          <div class="takeaway">
+            <strong>サッカー観戦は、点数を答え合わせするテストじゃないです。</strong>その日、自分が何を見て、何を感じたか。それが全部正解。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Summary =========== -->
+    <section class="summary" id="summary">
+      <div class="container">
+        <div class="summary-shell reveal">
+          <h2>結局、覚えて帰るのは<br><span class="em">この6つ</span>でいい。</h2>
+          <p class="lead-text">90分のサッカー観戦が、急に立体になる魔法の合言葉。タップで詳しく。</p>
+          <div class="summary-cards">
+            <div class="summary-card">
+              <div class="num">SUMMARY 01</div>
+              <div class="phrase">ボールから目を離す。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">ボールばかり追ってると、サッカーは平面に見える。たまに目を離して、走り出す選手や空いてるスペースを見ると、急に立体になる。</div>
+            </div>
+            <div class="summary-card">
+              <div class="num">SUMMARY 02</div>
+              <div class="phrase">1人だけ決めて、追いかける。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">22人を全部見ようとしない。気になる選手を1人だけ決めて、その人の90分を見る。それだけで、ストーリーが勝手に立ち上がる。</div>
+            </div>
+            <div class="summary-card">
+              <div class="num">SUMMARY 03</div>
+              <div class="phrase">音は、情報。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">スタジアムのざわめき、ため息、歓声、突然の沈黙。それぞれが、いま何が起きてるかを教えてくれる。耳もちゃんと使う。</div>
+            </div>
+            <div class="summary-card">
+              <div class="num">SUMMARY 04</div>
+              <div class="phrase">5分の予習で、90分が変わる。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">古巣対決、復帰戦、節目、連敗中、ライバル戦。「文脈」を1行でも知ってると、同じプレー1つの意味が全然違ってくる。</div>
+            </div>
+            <div class="summary-card">
+              <div class="num">SUMMARY 05</div>
+              <div class="phrase">「好き」が先で、いい。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">理解しなくていい。戦術がわからなくていい。「あの場面が好きだった」が1つあれば、その日の観戦はもう成功。</div>
+            </div>
+            <div class="summary-card" style="border-color: rgba(201,241,95,.4);">
+              <div class="num" style="color: var(--yellow);">SUMMARY 06 ★</div>
+              <div class="phrase">対象じゃなく、反応を見る。</div>
+              <span class="toggle">TAP ▾</span>
+              <div class="desc">「サッカーが好き」じゃなくて、「サッカーの“どこ”に反応してる自分か」を見る。これがわかると、観戦は娯楽から、自分を知る装置になる。沼の入口は、ここ。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== STAGE 2 BANNER =========== -->
+    <section id="stage2">
+      <div class="container">
+        <div class="stage2-banner reveal">
+          <span class="label">STAGE 2 / ADVANCED</span>
+          <h2>ここから、<br>背伸びの分析編。</h2>
+          <p>ここまでが、観戦初日〜数回目までのフェーズ。ここから先は、「もう一段深く見たい」「玄人ぶりたい」「友達にちょっと知ってる感を出したい」、そういう人のための補助線です。<br>※ここを読んだら、解説者の言ってることが半分くらいわかるようになります。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 5: Formation =========== -->
+    <section class="chapter red-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">5</div>
+          <div>
+            <h2>陣形（フォーメーション）を読む</h2>
+            <p class="chapter-sub">「4-3-3」「3-4-2-1」みたいな数字、あれの正体。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>解説者がよく「今日は4-3-3で来ましたね」とか言ってる、あの数字。<strong>あれ、後ろから数えた人数です。</strong>守備の人数−中盤−前線。</p>
+          <p>これがわかると、試合前にスタメン発表を見るだけで「今日は守備重視っぽいな」とか「攻撃的に来たな」とかが、なんとなく読めるようになります。</p>
+
+          <!-- Tactical board -->
+          <div class="tactical-board reveal">
+            <h4>🧩 陣形シミュレーター</h4>
+            <p class="sub">タップで切り替え。10人の配置がリアルに変わります（GK除く）。</p>
+            <div class="formation-tabs">
+              <button class="formation-tab active" data-form="442">4-4-2</button>
+              <button class="formation-tab" data-form="433">4-3-3</button>
+              <button class="formation-tab" data-form="3421">3-4-2-1</button>
+              <button class="formation-tab" data-form="352">3-5-2</button>
+            </div>
+            <div class="formation-pitch" id="formationPitch">
+              <div class="penalty top"></div>
+              <div class="penalty bottom"></div>
+              <div class="center-c"></div>
+              <!-- players placed by JS -->
+            </div>
+            <div class="formation-info" id="formationInfo">
+              <strong>4-4-2</strong>
+              いちばんオーソドックス。守備が安定しやすく、サイドの上下動が活きる。バランス型の代名詞。
+            </div>
+          </div>
+
+          <h3>陣形は「数字」じゃなくて「形」</h3>
+          <p>大事なのは、数字を覚えることじゃなくて<strong>「いまの形がどうなってるか」</strong>を見ること。</p>
+          <p>たとえば「4-4-2」って書いてあっても、攻撃時にはサイドの選手がガンガン上がって、実質「2-4-4」みたいな形になることもある。<strong>陣形は、ボールの位置で常に変形する。</strong>これがわかると、解説の「ビルドアップで3バックに変化させて…」みたいな話が急に意味を持つ。</p>
+
+          <h3>「ライン」を見る</h3>
+          <p>もうひとつ覚えておきたい用語が「ライン」。<strong>選手たちが横並びになっている水平線</strong>のことで、これがピッチに3〜4本走ってます。</p>
+          <ul>
+            <li><strong>最終ライン</strong>：DFの並び。これが高いと攻撃的、低いと守備的</li>
+            <li><strong>中盤ライン</strong>：MFの並び。ここが厚いと中盤を支配できる</li>
+            <li><strong>前線</strong>：FWの並び。ここが孤立すると、攻撃が単発になる</li>
+          </ul>
+          <p>この3本のライン同士の<strong>「間隔」</strong>を見るのが、玄人ぶる第一歩。間隔が狭いとコンパクトでいい守備、開きすぎると間を使われる。</p>
+
+          <p class="note">「ライン間にボールが入った」と解説者が言ったら、それは「DFと中盤の間のスペースに、相手が侵入した」という意味。だいたい、そこから危険なシーンになる。</p>
+
+          <div class="takeaway">
+            <strong>数字を覚えるんじゃなくて、ピッチ上の「形」と「間隔」を見る。</strong>陣形は静止画じゃなくて、生きて変形する図形。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 6: Press =========== -->
+    <section class="chapter black-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">6</div>
+          <div>
+            <h2>プレス強度と、ブロックの位置</h2>
+            <p class="chapter-sub">「ハイプレス」「リトリート」、聞いたことあるけど何？</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>守備のスタイルには、大きく分けて2種類あります。</p>
+          <ul>
+            <li><strong>ハイプレス</strong>：相手陣地まで前から追い回して、ボールを奪いにいく</li>
+            <li><strong>リトリート（撤退守備）</strong>：自陣に引いて、ブロックを作って待ち構える</li>
+          </ul>
+          <p>これは戦術的な選択で、<strong>体力・相手・スコア・残り時間で使い分けます。</strong></p>
+
+          <!-- Press demo -->
+          <div class="press-demo reveal">
+            <h4>🔥 プレス強度シミュレーター</h4>
+            <p class="sub">どこでボールを奪いにいくか。色が濃いほど、守備の意識が高いゾーン。</p>
+            <div class="press-zones" id="pressZones">
+              <div class="press-zone" data-zone="high">前線（相手陣）</div>
+              <div class="press-zone" data-zone="mid">中盤</div>
+              <div class="press-zone" data-zone="low">最終ライン（自陣）</div>
+            </div>
+            <div class="press-controls">
+              <button class="active" data-press="high">ハイプレス</button>
+              <button data-press="mid">ミドルプレス</button>
+              <button data-press="low">リトリート</button>
+            </div>
+            <div class="press-info" id="pressInfo">
+              <strong>ハイプレス</strong>
+              相手のGKやDFまで詰めにいく。ハマればボールを高い位置で奪える代わりに、外されたら一気にピンチ。体力消耗も激しい。
+            </div>
+          </div>
+
+          <h3>「プレスの基準」を見る</h3>
+          <p>プレスを見るときに玄人っぽいのは、<strong>「誰が最初に動いて、何の合図でみんなが連動するか」</strong>を見ること。</p>
+          <p>たとえば、相手のCB（センターバック）にボールが渡ったとき、味方のFWがプレスに行く。これが合図。それを見て、後ろの中盤も連動して相手にプレッシャーをかける。<strong>プレスは1人でやるんじゃなくて、全員でハメるもの。</strong></p>
+
+          <div class="arearu">
+            <strong>玄人ポイント</strong>
+            <p>「プレスの基準が曖昧」「プレスがハマってない」って解説で言われたら、それは<strong>1人目が行ったのに2人目以降がついてこなかった</strong>という意味。チームの意思統一が崩れてる証拠。</p>
+          </div>
+
+          <h3>ボール奪取の3エリア</h3>
+          <p>ピッチをざっくり3分割して、どこでボールを奪うかをラベリングする見方があります。</p>
+          <div class="vs-row">
+            <div class="col"><strong>ハイ（相手陣）</strong>奪った瞬間にもうゴールが近い。最高の奪い方。</div>
+            <div class="col"><strong>ミドル</strong>カウンターのきっかけ。前にスペースがある。</div>
+            <div class="col"><strong>ロー（自陣）</strong>ピンチの回避。でも、ここから攻めるのは距離がある。</div>
+          </div>
+          <p>「今日のチーム、どこでボール奪ってる？」を意識すると、攻撃のスタイルがわかります。<strong>ハイで奪うチームは攻撃的、ローで奪うチームは耐えるスタイル。</strong></p>
+
+          <div class="takeaway">
+            プレスは「気持ち」じゃなくて「設計」。<strong>誰が動いて、誰が連動するか</strong>を見ると、チームの哲学が見えてくる。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 7: xG / Data =========== -->
+    <section class="chapter red-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">7</div>
+          <div>
+            <h2>データで見る：xG（ゴール期待値）</h2>
+            <p class="chapter-sub">「あの場面は決めてほしかった」を、数字で語る。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>最近、解説や記事でよく出てくる「xG（エックスジー）」という指標。これ、知っておくと<strong>「あの場面、決めてほしかったよね」を数字で言えるようになります。</strong></p>
+          <p>xGは「expected Goals（ゴール期待値）」の略。雑にいうと、<strong>「そのシュート、何%の確率でゴールになるか」</strong>を、過去の似たシーンの統計から計算した数字です。</p>
+
+          <!-- xG demo -->
+          <div class="xg-demo reveal">
+            <h4>📊 xG早わかり：このシュート、何点入って当然？</h4>
+            <div class="xg-row">
+              <div class="xg-card">
+                <div class="scene">PK（ペナルティキック）</div>
+                <div class="xg-bar-wrap"><div class="xg-bar" data-xg="76"></div></div>
+                <div class="xg-value">xG 0.76</div>
+              </div>
+              <div class="xg-card">
+                <div class="scene">ゴール正面・5m</div>
+                <div class="xg-bar-wrap"><div class="xg-bar" data-xg="60"></div></div>
+                <div class="xg-value">xG 0.60</div>
+              </div>
+              <div class="xg-card">
+                <div class="scene">ペナルティエリア角・GKと1対1</div>
+                <div class="xg-bar-wrap"><div class="xg-bar" data-xg="35"></div></div>
+                <div class="xg-value">xG 0.35</div>
+              </div>
+              <div class="xg-card">
+                <div class="scene">ペナルティエリア外・ミドルシュート</div>
+                <div class="xg-bar-wrap"><div class="xg-bar" data-xg="5"></div></div>
+                <div class="xg-value">xG 0.05</div>
+              </div>
+            </div>
+            <p style="margin: 12px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700;">※数値は概念的な目安。実際は無数の変数で計算される</p>
+          </div>
+
+          <h3>xGの使い方は、簡単</h3>
+          <p>試合トータルのxGを比較すると、<strong>「結果は1-2で負けたけど、xGは2.4 vs 1.1で実は内容では勝ってた」</strong>みたいな話ができるようになる。これが、解説者がよく言う「内容は悪くなかった」の正体。</p>
+          <p>逆に「結果は3-0で勝ったけど、xGは1.8 vs 1.5でほぼ互角」のときは、<strong>「決定力でねじ伏せた」</strong>勝利。続けるのは難しい。</p>
+
+          <div class="arearu">
+            <strong>玄人ポイント</strong>
+            <p>「xGとxGAの差」を「期待値ベースの実力」と読む人もいる。GAは Goals Against (失点)。攻めの期待値と守りの期待値の差を見ると、そのチームの「本来の実力」が見えてくる、という発想。</p>
+          </div>
+
+          <h3>個人xGも面白い</h3>
+          <p>選手単位のxGを追うと、こういうことがわかる。</p>
+          <ul>
+            <li><strong>xGより実ゴールが多い</strong> → 決定力がある（ハーランド型）</li>
+            <li><strong>xGより実ゴールが少ない</strong> → ハマってないだけ。次に爆発する可能性</li>
+            <li><strong>そもそもxGが低い</strong> → いい場所でシュート打ててない（チャンスメイクの問題）</li>
+          </ul>
+
+          <p class="note">xGは「全部」じゃない。スーパーゴール（豪快なミドルとか）はxGが低くても入る。データはあくまで補助線、最終的には目で見る。それが大事。</p>
+
+          <div class="takeaway">
+            xGがわかると、<strong>「結果」と「内容」を別々に評価できる</strong>ようになる。スコアだけに振り回されない見方。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 8: Glossary =========== -->
+    <section class="chapter black-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">8</div>
+          <div>
+            <h2>玄人ぶれる戦術用語、一気に</h2>
+            <p class="chapter-sub">タップで意味が出ます。次の観戦で使ってみよう。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>解説や記事で出てくる、ちょっと難しめのワードをまとめました。<strong>意味だけわかってれば、あとは雰囲気で乗り切れます。</strong></p>
+
+          <div class="glossary reveal" id="glossary">
+            <div class="glossary-item">
+              <div class="term">ビルドアップ</div>
+              <div class="def">自陣から相手陣まで、ボールを繋いで運ぶ過程。GKやDFから始まることが多い。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">ポゼッション</div>
+              <div class="def">ボール支配率。50%超えてる側がだいたい優勢に見えるが、見せかけの数字のこともある。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">トランジション</div>
+              <div class="def">攻守の切り替え。ボールを失った／奪った直後の数秒間。ここで何ができるかが超重要。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">ネガティブトランジション</div>
+              <div class="def">攻撃 → 守備への切り替え。失った瞬間に5秒以内にプレスをかける戦術が「ゲーゲンプレス」。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">ポジショナルプレー</div>
+              <div class="def">「立つ位置」を最適化する考え方。同じレーンに2人立たない、5レーン理論など。グアルディオラの十八番。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">5レーン理論</div>
+              <div class="def">ピッチを縦に5本で分割する考え方。ハーフスペース（2と4のレーン）に立てると相手が捕まえにくい。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">ハーフスペース</div>
+              <div class="def">サイドと中央の間の縦のレーン。ここに侵入されると守備側はマークの基準が崩れる。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">偽9番（フォルスナイン）</div>
+              <div class="def">FWなのに、わざと下がってMFみたいに振る舞う役割。相手CBが「誰をマークすればいいんだ？」となる。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">偽サイドバック</div>
+              <div class="def">SBなのに、攻撃時にMFの位置に入る選手。中盤の人数が増えて、優位を作れる。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">アンカー</div>
+              <div class="def">中盤の底に置く守備的MF。攻撃の起点であり、守備のフィルター。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">インサイドハーフ</div>
+              <div class="def">アンカーの前に置く2人のMF。攻守両面で走る、運動量モンスター。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">レジスタ</div>
+              <div class="def">中盤の底でゲームを組み立てる選手。視野が広く、長短のパスで試合をデザインする。イタリア由来。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">セカンドボール</div>
+              <div class="def">クリアやヘディングのこぼれ球。ここを拾えるかで攻守の流れが決まる、地味だけど超重要。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">サードマン</div>
+              <div class="def">A→Bにパス、BがAじゃなくCに落とす。相手の予測を外す3人目の動き。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">クロスステップ</div>
+              <div class="def">ディフェンダーが後ろ向きに下がる時の足運び。これがうまい選手はターンが速い。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">マッチアップ</div>
+              <div class="def">1対1の組み合わせ。試合前から「あのマッチアップ注目」みたいに語られる。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">プログレッシブパス</div>
+              <div class="def">前進する縦パス（の中でも一定距離以上のもの）。これが多いチームは攻撃的。</div>
+            </div>
+            <div class="glossary-item">
+              <div class="term">PPDA</div>
+              <div class="def">Passes Per Defensive Action。相手にパスを何本通させて1回守備したか。低いほどハイプレス。</div>
+            </div>
+          </div>
+
+          <p class="note">全部覚える必要はゼロ。<strong>「あ、これ知ってるやつだ」が増えていけば、解説が急に映画字幕みたいに頭に入る</strong>ようになります。</p>
+
+          <h3>使うとちょっと玄人っぽい言い回し</h3>
+          <ul>
+            <li>「<strong>外を回された</strong>」 → サイドを使われた、の上位互換</li>
+            <li>「<strong>剥がした</strong>」 → ドリブルで相手を抜いた、をエレガントに</li>
+            <li>「<strong>運ぶドリブル</strong>」 → 抜くんじゃなくて、前進するドリブル</li>
+            <li>「<strong>背後を取る</strong>」 → DFの裏に走り込む</li>
+            <li>「<strong>絞る</strong>」 → サイドの選手が中央寄りに位置取る</li>
+            <li>「<strong>ピン留め</strong>」 → 相手をその位置に釘付けにする</li>
+            <li>「<strong>外す動き</strong>」 → マーカーから離れる動き</li>
+          </ul>
+
+          <div class="pull">
+            言葉が増えると、<br>サッカーが言語化できる。
+            <small>— 言語化できると、誰かと話せる</small>
+          </div>
+
+          <div class="takeaway">
+            戦術用語は「答え」じゃなくて「補助線」。<strong>使えるようになると、観戦の感想が3倍解像度上がる。</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 9: Scout =========== -->
+    <section class="chapter red-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num">9</div>
+          <div>
+            <h2>スカウティング目線で見る</h2>
+            <p class="chapter-sub">「この選手、移籍するならどこ？」が言える観戦法。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>これが背伸び編の到達点。<strong>1人の選手を「スカウトの目線」で見ると、観戦のレベルが一段上がります。</strong></p>
+          <p>スカウトとは、選手を獲得する仕事の人。彼らは試合で何を見てるか。これが結構面白い。</p>
+
+          <h3>スカウトが見る5つのポイント</h3>
+          <ol>
+            <li><strong>ボールを持っていないときの動き</strong>：90分のうち、ボールに触ってる時間は1〜2分。残りの88分の動き方が、その選手の本質。</li>
+            <li><strong>ミスした直後の3秒</strong>：すぐ切り替えられるか、引きずるか。プロ意識が出る。</li>
+            <li><strong>勝ってる時／負けてる時の振る舞い</strong>：両方で同じパフォーマンスができる選手は強い。</li>
+            <li><strong>声と表情</strong>：チームメイトと何を喋ってる？ 何に怒ってる？ 何に笑ってる？</li>
+            <li><strong>体の向き</strong>：ボールを受ける前に、次のプレーの方向に体が向いてるか。</li>
+          </ol>
+
+          <p class="note">特に2と5は、知ってるだけで観戦が変わる。<strong>「ミスした次の3秒」と「ボールを受ける時の体の向き」</strong>。今日の試合で誰か1人、これだけでいいから見てみてください。</p>
+
+          <h3>スカウティングシートを書いてみる</h3>
+          <p>玄人っぽい遊びとして、観戦中に「自分のスカウティングメモ」を作るのもおすすめ。こんなフォーマットで書いてみる。</p>
+
+          <div class="mono">
+            <strong class="tag">スカウトメモ・テンプレ</strong>
+            <div class="lines">
+              <p><strong>選手名：</strong>○○ ○○</p>
+              <p><strong>ポジション：</strong>右SB</p>
+              <p><strong>ストロング：</strong>クロスの精度。1試合4本中2本がチャンス。</p>
+              <p><strong>ウィーク：</strong>裏のスペースのケアに甘さ。3失点目の起点に。</p>
+              <p><strong>キャラ：</strong>声出しリーダー。ピンチ時に味方を集めるシーンあり。</p>
+              <p><strong>総評：</strong>攻撃時の質は高い。守備のリスク管理が課題。</p>
+            </div>
+          </div>
+
+          <p>これ、書いてみるとびっくりするくらい<strong>「自分が何を見てるか」が言語化される。</strong>そして次の試合、同じ選手のメモを更新していく。気づいたら、その選手の専門家になってます。</p>
+
+          <h3>「タイプ」で見ると、選手が分類できる</h3>
+          <p>選手のタイプを言語化できると、戦術理解が一気に進みます。</p>
+          <ul>
+            <li><strong>ボックスストライカー</strong>：ペナルティエリア内が仕事場。点取り屋。</li>
+            <li><strong>ターゲットマン</strong>：体格を活かす。ポストプレーの起点。</li>
+            <li><strong>スピードスター</strong>：裏抜け命。スペースがあれば最強。</li>
+            <li><strong>テクニシャン</strong>：足元の技術で違いを生む。</li>
+            <li><strong>ファイター</strong>：球際・運動量で貢献。地味に効く。</li>
+            <li><strong>ゲームメーカー</strong>：パスとポジショニングで試合を作る。</li>
+            <li><strong>ボックス・トゥ・ボックス</strong>：守備から攻撃まで全部やる中盤。心臓。</li>
+          </ul>
+          <p><strong>「うちのチームに足りないタイプはこれだな」</strong>とか言えるようになると、もうフロント目線。移籍ウィンドウの噂話で人と語れます。</p>
+
+          <div class="pull">
+            ボールに触ってない88分こそ、<br>その選手の本質。
+            <small>— スカウトの第一原則</small>
+          </div>
+
+          <div class="takeaway">
+            スカウト目線は、<strong>「結果」じゃなくて「過程と再現性」</strong>を見る訓練。1試合だけのスーパーゴールより、毎試合やってる地味な貢献を評価する目が育ちます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== STAGE 3 BANNER =========== -->
+    <section id="stage3">
+      <div class="container">
+        <div class="stage2-banner reveal" style="background: repeating-linear-gradient(45deg, rgba(117,82,207,.04) 0 12px, transparent 12px 24px), linear-gradient(135deg, #fff 0%, #fff 60%, var(--purple-soft) 100%); box-shadow: 8px 8px 0 var(--purple);">
+          <span class="label" style="background: var(--purple);">STAGE 3 / DEEPER</span>
+          <h2>そして最後に、<br>サッカーは「鏡」になる。</h2>
+          <p>戦術を読む。データを語る。スカウト目線で見る。──これが背伸び編の話でした。<br>でも、サッカー観戦には、もう一段先がある。それは、<strong>「サッカーを通して、自分を見る」</strong>こと。趣味って、対象を楽しむだけじゃなくて、自分が何に反応する人間なのかを映し出す装置でもあるんです。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Chapter 10 =========== -->
+    <section class="chapter purple-theme">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <div class="chapter-num" style="background: var(--purple); box-shadow: 4px 4px 0 var(--yellow);">10</div>
+          <div>
+            <h2>サッカーは、自分を映す鏡</h2>
+            <p class="chapter-sub">対象を見る → 自分の反応を見る、への転換。</p>
+          </div>
+        </div>
+
+        <div class="article">
+          <p>ちょっと深い話になります。が、最後まで読むと、<strong>たぶんサッカーへの向き合い方が変わる。</strong>少なくとも、自分の場合は変わりました。</p>
+
+          <h3>趣味は、対象じゃなくて「反応」</h3>
+          <p>「サッカーが好き」ってよく言うけど、実はこの言い方、ちょっと粗いです。</p>
+          <p>同じ「サッカー好き」でも、刺さってる場所は人によって全然違う。</p>
+          <ul>
+            <li><strong>戦術が好き</strong> → 構造、秩序、駆け引き、再現性への関心</li>
+            <li><strong>応援が好き</strong> → 集団性、帰属、儀式、感情の同期への関心</li>
+            <li><strong>スタジアムの空気が好き</strong> → 場所、身体感覚、非日常への関心</li>
+            <li><strong>選手の成長が好き</strong> → 物語、未完成性、時間の蓄積への関心</li>
+            <li><strong>クラブの歴史が好き</strong> → 継承、土地、記憶、共同体への関心</li>
+            <li><strong>不器用な選手が好き</strong> → 弱さの中の強さ、報われなさへの関心</li>
+          </ul>
+
+          <p class="note">「サッカーが好き」じゃなくて「サッカーの“何に”反応してる自分か」を見る。これだけで、趣味が急に「自分を知る装置」になります。</p>
+
+          <h3>共感は、自分の輪郭を確認する作業</h3>
+          <p>たとえば、なぜか目で追ってしまう選手がいるとする。<strong>その選手のどこに反応してるかを掘ると、自分の内面のテーマが見えてきます。</strong></p>
+          <p>「不器用だけど真面目」が好きなら、自分もたぶん、効率より誠実さを大事にしたい人。「派手じゃないけど崩れない」が好きなら、自分は安定や継続を大事にしてる。「何度も挫折して這い上がる」が好きなら、自分にも未完成な部分があって、それを肯定してほしい、みたいな話かもしれない。</p>
+
+          <p>共感って、相手と「同じ」だから起きるわけじゃない。むしろ、<strong>違うものに触れたときに、自分の内側の何かが震える瞬間</strong>のほう、深い。</p>
+
+          <!-- Empathy 3 layers -->
+          <div class="empathy-stack reveal">
+            <div class="empathy-layer shallow">
+              <span class="level">浅い共感</span>
+              <div class="head">「わかる、あるある」</div>
+              <div class="body">似ている部分への反応。否定しないけど、ここで止まると単なる確認作業になる。</div>
+            </div>
+            <div class="empathy-layer proj">
+              <span class="level">投影に近い共感</span>
+              <div class="head">「この選手、自分と同じだ」</div>
+              <div class="body">気持ちはわかるが、自分の内面を相手に貼りつけすぎ。相手の固有性を消してしまう。「共感の顔をした自己投影」。</div>
+            </div>
+            <div class="empathy-layer deep">
+              <span class="level">深い共感</span>
+              <div class="head">「自分とは違う。でも、なぜか刺さる」</div>
+              <div class="body">相手を自分に回収しない。でも、自分の内側は確かに動いている。──この違和感の正体を観察すると、自分の輪郭がぐっと見えてくる。ここがいちばんおいしい。</div>
+            </div>
+          </div>
+
+          <p>サッカー選手や監督に共感したら、その瞬間こそが<strong>自分の内面が露出した瞬間</strong>でもある、ということです。</p>
+
+          <h3>あなたが、いちばん拍手したくなる瞬間は？</h3>
+          <p>これ、自分の内面が出やすいテーマです。「拍手したい瞬間」を選んでみてください。</p>
+
+          <!-- Reaction board -->
+          <div class="reaction-board reveal" id="reactionBoard">
+            <h4>🪞 反応点ボード</h4>
+            <p class="sub">あなたが「思わず拍手したくなる」のは、どの瞬間？ 1つだけ選んでください。</p>
+            <div class="reaction-grid">
+              <button class="reaction-item" data-key="goal"><span class="emoji">🥅</span>豪快なゴール</button>
+              <button class="reaction-item" data-key="defense"><span class="emoji">🛡️</span>身を投げ出した守備</button>
+              <button class="reaction-item" data-key="comeback"><span class="emoji">🔁</span>長距離を全力で戻る選手</button>
+              <button class="reaction-item" data-key="setup"><span class="emoji">🎯</span>絶妙なアシストパス</button>
+              <button class="reaction-item" data-key="losing"><span class="emoji">💪</span>負けてても走り続けるチーム</button>
+              <button class="reaction-item" data-key="silent"><span class="emoji">🤫</span>派手じゃないが効いた仕事</button>
+              <button class="reaction-item" data-key="comeback-player"><span class="emoji">🌱</span>怪我から復帰した選手の一歩目</button>
+              <button class="reaction-item" data-key="rookie"><span class="emoji">⚡</span>若手が初めて見せた輝き</button>
+            </div>
+            <div class="reaction-result" id="reactionResult">
+              <span class="label">あなたが反応してるかも</span>
+              <h5 id="reactionTitle">—</h5>
+              <p id="reactionDesc">—</p>
+            </div>
+          </div>
+
+          <p style="font-size: 13.5px; color: var(--muted); font-weight: 700; margin-top: -8px;">※これは「正解」ではなく、可能性の補助線です。違う気がするなら、それも自分について何かを教えてくれてる。</p>
+
+          <h3>観戦のあと、30秒だけ書く</h3>
+          <p>これが、いちばん効きます。</p>
+          <p>研究では「もしXが起きたらYをする」というIf-Then形式で行動を決めておくと、実行しやすくなる、と言われてます。観戦に置き換えると、こう。</p>
+
+          <div class="ifthen">
+            <div><span class="if">IF</span>　試合が終わったら</div>
+            <div><span class="then">THEN</span>　帰り道で30秒だけ、3つのことを書く。</div>
+          </div>
+
+          <p>その3つは、これ。</p>
+
+          <!-- Reflection card -->
+          <div class="reflect-card reveal">
+            <h4>🪞 観戦後30秒メモ・テンプレ</h4>
+            <p class="sub">スコアの記録じゃない。自分の内面のログ。</p>
+            <div class="reflect-prompts">
+              <div class="reflect-prompt">
+                <strong>1. 今日、自分が一番反応した瞬間は？</strong>
+                <small>ゴールじゃなくていい。なぜか拍手したくなった瞬間、ぐっときた瞬間、なんでもいい。</small>
+              </div>
+              <div class="reflect-prompt">
+                <strong>2. それは、自分のどんな内面と関係していそう？</strong>
+                <small>「不器用さに惹かれた」「集団の同期に飲まれた」「派手じゃない仕事が嬉しかった」など。仮説でいい。</small>
+              </div>
+              <div class="reflect-prompt">
+                <strong>3. 次の試合で、見たい／試したいことは？</strong>
+                <small>「次は守備の選手だけ追ってみる」「あの選手、もう一回見たい」など、小さくていい。</small>
+              </div>
+            </div>
+            <textarea id="reflectMemo" placeholder="例：30分過ぎ、点入らなかったけど必死で戻ったSBに拍手した。たぶん「報われない仕事」を肯定したい気持ちが自分にある。次は90分その選手だけ追ってみる。"></textarea>
+            <div class="actions">
+              <button class="small-btn" id="reflectSave">保存する</button>
+              <button class="small-btn" id="reflectCopy">コピーする</button>
+            </div>
+          </div>
+
+          <p>これを毎回やる必要はない。<strong>気が向いた試合だけでいい。</strong>でも続けると、5試合10試合のあいだに「自分が繰り返し反応してるテーマ」が浮かんできます。それが、自分の輪郭。</p>
+
+          <h3>「やる」じゃなくて「あり方」に</h3>
+          <p>もう一段先の話。</p>
+          <p>「サッカーを見る人」と自己紹介するより、<strong>「集団がどう熱を帯びるかを観察する人間」</strong>とか、<strong>「不器用な選手の成長を見届ける人間」</strong>みたいに、行動を「自分のあり方」に翻訳すると、趣味が急に内面と地続きになります。</p>
+          <p>「やってること」が「自分らしさ」になる感覚。これがあると、観戦は娯楽でありながら、自分の人生の一部として成立する。</p>
+
+          <!-- gentle warning -->
+          <div class="gentle-warn">
+            <strong>ただし注意</strong>
+            意味づけしすぎると、趣味が重くなります。「これは自分の人生に意味があるはずだ」とやりすぎると、遊びが義務になる。<br>理想は──<strong>意味づけはする。でも、意味に縛られない。</strong>楽しいからやる。続けてるうちに、自分の形がなんとなく見えてくる。それくらいでいい。
+          </div>
+
+          <h3>趣味は、遊びであり、鏡であり、研究対象</h3>
+          <p>サッカー観戦は、ただの娯楽でいい。逃げ場でもいい。むしろ「逃げ場」であることが、自分の内面と関係してる場合もある。</p>
+          <p>だけど、もしいつか、「なんで自分はこのチームの試合になると毎回涙が出るんだろう」「なんでこの選手のこの動きにだけ反応するんだろう」と思った瞬間があったら、そこが入口です。</p>
+
+          <div class="pull">
+            楽しいからやる。<br>続けてるうちに、自分の形が見えてくる。
+            <small>— 趣味と内面の、いちばん健全な関係</small>
+          </div>
+
+          <div class="takeaway">
+            <strong>サッカーは、対象であり、鏡でもある。</strong>「何が起きてるか」を見るだけじゃなく、「自分の中で何が起きてるか」も見る。<strong>これが、観戦の到達点</strong>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Mission =========== -->
+    <section id="mission">
+      <div class="container">
+        <div class="mission-block reveal">
+          <h2>今日の観戦ミッション 🎯</h2>
+          <p class="sub">全部やる必要なし。1個できたら今日は花マル。<br>★は背伸び編、★★は自己観察編。慣れてきたらどうぞ。</p>
+          <div class="mission-list">
+            <label class="mission"><input type="checkbox" data-save="m1"><span>1人だけ、気になる選手を決めて、その人だけ目で追ってみる</span></label>
+            <label class="mission"><input type="checkbox" data-save="m2"><span>1回、ボールを見るのをやめて「ボールを受ける人」だけ見てみる</span></label>
+            <label class="mission"><input type="checkbox" data-save="m3"><span>1回、5分だけ守備の選手だけを見る時間を作る</span></label>
+            <label class="mission"><input type="checkbox" data-save="m4"><span>1回、目を閉じて音だけ聞いてみる(怪しまれない範囲で)</span></label>
+            <label class="mission"><input type="checkbox" data-save="m5"><span>1つ、自分が思わず拍手したくなった場面を覚えておく</span></label>
+            <label class="mission"><input type="checkbox" data-save="m6"><span>1つ、帰り道に誰かに話したくなる場面を持ち帰る</span></label>
+            <label class="mission"><input type="checkbox" data-save="m7"><span>★ 両チームの陣形(◯-◯-◯)を当ててみる</span></label>
+            <label class="mission"><input type="checkbox" data-save="m8"><span>★ 1人の選手の「ボールを持ってない88分」だけ見る</span></label>
+            <label class="mission"><input type="checkbox" data-save="m9"><span>★ どこでボールを奪ってるか(ハイ/ミドル/ロー)を分析する</span></label>
+            <label class="mission"><input type="checkbox" data-save="m10"><span>★ ミスした選手の「次の3秒」を観察する</span></label>
+            <label class="mission"><input type="checkbox" data-save="m11"><span>★★ 「今日いちばん反応した瞬間」を1つ覚えて帰る</span></label>
+            <label class="mission"><input type="checkbox" data-save="m12"><span>★★ なぜその瞬間に反応したのか、自分の内面を仮説で書いてみる</span></label>
+            <label class="mission"><input type="checkbox" data-save="m13"><span>★★ 試合後30秒、3つの質問に答える(反応点メモ)</span></label>
+          </div>
+          <div class="note-box">
+            <strong>今日のメモ</strong>
+            <textarea id="memo" placeholder="例：右サイドの選手が何回も走ってて気になった。後半20分の拍手がやたら大きかった。あの選手、誰だっけ。"></textarea>
+            <button class="small-btn" id="copyMemo">メモをコピーする</button>
+          </div>
+        </div>
+
+        <!-- Read badge -->
+        <div class="badge-block locked" id="badgeBlock">
+          <div class="badge-icon"></div>
+          <h3 id="badgeTitle">読了バッジ</h3>
+          <p id="badgeDesc">最後まで読むと、バッジがアンロックされます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== Q&A =========== -->
+    <section class="qa" id="qa">
+      <div class="container">
+        <h2>よくある質問</h2>
+        <p class="qa-sub">「いまさら聞けない」やつ、全部入れときました。</p>
+
+        <details class="qa-item">
+          <summary>ルール、どこまで知ってればいいですか？</summary>
+          <p>「足で蹴る」「手はダメ（GK以外）」「ゴールに入れたら1点」、これでスタートしていいです。オフサイドとか細かいやつは、わからなくなったらその場で隣の人に聞きましょう。だいたい教えてくれます。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>何を着ていけばいいですか？</summary>
+          <p>普通の服でOK。ただ、応援したいチームがあるなら、そのチームの色（ユニフォームでもタオルでも）を1つでも身につけてると、参加感がぐっと上がります。手ぶらで行って、現地で何か買うのもアリ。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>1人で行ってもいいですか？</summary>
+          <p>全然OKです。むしろ最近多い。1人で来てる人、けっこう周り見渡すといます。気を遣う相手がいないぶん、自分のペースで観られて、これはこれでよい。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>子どもと一緒でも大丈夫？</summary>
+          <p>大丈夫。むしろウェルカム。ただ、応援が激しいゴール裏は子連れだとちょっと大変かも。メイン・バックスタンドの方が落ち着いて見られます。マスコットに会えると子どもは大体喜びます。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>雨が降ったらどうなるんですか？</summary>
+          <p>基本、やります。やる。台風レベルじゃない限り、サッカーは雨でもやります。屋根がない席もあるので、レインコート（傘は周りに迷惑なので原則NG）を持っていきましょう。雨の日のスタジアム、それはそれで雰囲気あります。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>0-0で終わったら、損した気分になりませんか？</summary>
+          <p>これ、本当によく聞かれるんですけど、<strong>0-0には0-0の面白さがある</strong>んです。お互いが本気で守り合った結果の0-0は、むしろ濃密。逆に5-0より語ることが多かったりする。だまされたと思って、1回経験してみてください。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>負けたらつらくないですか？</summary>
+          <p>つらいです。普通に。<br>でも、つらいって感じられるくらい、その90分に感情移入してたってことなので、それはもう立派な観戦体験です。次の試合への楽しみが、その分だけ増えます。たぶん。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>どのチームを応援すればいいかわかりません</summary>
+          <p>自分の住んでる場所のチームから入るのが、いちばん長続きします。ホームゲームに行きやすいのが大きい。あとは、ユニフォームの色の好み、選手の顔の好み、監督の人柄、なんでもいい。<strong>恋愛と一緒で、理由はあとからついてきます。</strong></p>
+        </details>
+
+        <details class="qa-item">
+          <summary>1試合で覚えること多すぎませんか？</summary>
+          <p>多いです。だから覚えなくていい。1回で全部わかろうとしなくていい。2回目に行くと、1回目に覚えたことが少しずつ繋がってきます。3回目で「あ、あの選手また出てる」が始まる。<strong>サッカーは積立。</strong></p>
+        </details>
+
+        <details class="qa-item">
+          <summary>背伸び編、難しすぎて入ってきません</summary>
+          <p>大丈夫、最初は誰もそうです。一気に全部わかろうとしないで、<strong>1つの試合で1つだけ意識してみる</strong>のがコツ。「今日はライン間隔だけ見る」「今日は1人のプレスだけ見る」で十分。3ヶ月後、急に全部つながります。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>自己観察編って、観戦が重くならない？</summary>
+          <p>その心配、すごく大事です。意味づけしすぎると遊びが義務になる。だから、<strong>「気が向いた試合だけ」</strong>でいい。毎回やる必要なし。むしろ普段は適当に見て、たまに「あれ、なんで今日あの場面で泣きそうになったんだろう」と思った時だけ深掘ればOK。<strong>遊びと自己観察、両立OK</strong>です。</p>
+        </details>
+
+        <details class="qa-item">
+          <summary>「反応点」って、間違えてたらどうしよう？</summary>
+          <p>反応点に正解はないです。最初の仮説はだいたいズレてます。でも、書いて、観戦して、また書く、を繰り返すうちに精度が上がる。<strong>「今日は守備に反応した気がする」が、3ヶ月後に「あ、自分は実は“報われなさ”に反応してたんだな」になる、みたいなことがある</strong>。それが楽しい。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <h2>サッカーの楽しみ方は、<br><span>自由だ。</span></h2>
+      <p>正解はないし、教科書もない。ボールを見ても、選手を見ても、応援を浴びても、ご飯を食べても、戦術を読んでも、xGを計算しても、自分の反応を観察しても、全部「観戦」。「ちゃんと見なきゃ」って思った瞬間にちょっとつまらなくなるので、まずは気になったものを、気になっただけ見てみる。それで十分です。</p>
+      <p>サッカーは、対象であり、お祭りであり、文脈であり、鏡でもある。<strong>どこから入っても、たぶんいつか全部つながります。</strong></p>
+      <p>そして、できれば、もう1回行ってみてください。<strong>2回目から、急に世界が広がります。</strong></p>
+      <div class="final-ribbon">⚽ また会いましょう、スタジアムで。</div>
+
+      <div class="sources">
+        参考：
+        <a href="https://www.jleague.jp/special/beginner/" target="_blank" rel="noopener">Jリーグ公式 はじめてのJリーグガイド</a> ／ 
+        <a href="https://www.urawa-reds.co.jp/ticket/guide/" target="_blank" rel="noopener">浦和レッズ はじめて観戦ガイド</a> ／ 
+        <a href="https://www.theifab.com/" target="_blank" rel="noopener">IFAB Laws of the Game</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"><span class="icon">⚽</span><span id="toastMsg">トーストメッセージ</span></div>
+
+  <script>
+    /* ============================== */
+    /* 1. Reading progress             */
+    /* ============================== */
+    const progressBar = document.getElementById('progressBar');
+    const updateProgress = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const p = Math.min(100, Math.max(0, (window.scrollY / h) * 100));
+      progressBar.style.width = p + '%';
+      // unlock badge at 95%
+      if (p >= 95 && document.getElementById('badgeBlock').classList.contains('locked')) {
+        unlockBadge();
+      }
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    /* ============================== */
+    /* 2. Cursor ball (PC only)       */
+    /* ============================== */
+    const cursorBall = document.getElementById('cursorBall');
+    let mouseTimeout;
+    document.addEventListener('mousemove', (e) => {
+      cursorBall.classList.add('active');
+      cursorBall.style.left = e.clientX + 'px';
+      cursorBall.style.top = e.clientY + 'px';
+      clearTimeout(mouseTimeout);
+      mouseTimeout = setTimeout(() => cursorBall.classList.remove('active'), 1500);
+    });
+
+    /* ============================== */
+    /* 3. Reveal on scroll            */
+    /* ============================== */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ============================== */
+    /* 4. Hero dialog stagger         */
+    /* ============================== */
+    const dialogIo = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.bubble').forEach((b, i) => {
+            setTimeout(() => b.classList.add('show'), i * 250);
+          });
+          dialogIo.unobserve(e.target);
+        }
+      });
+    }, { threshold: .3 });
+    const heroDialog = document.getElementById('heroDialog');
+    if (heroDialog) dialogIo.observe(heroDialog);
+
+    /* ============================== */
+    /* 5. Demo canvas (chap 1)        */
+    /* ============================== */
+    const demoCanvas = document.getElementById('demoCanvas');
+    const demoCaption = document.getElementById('demoCaption');
+    if (demoCanvas) {
+      const positions = {
+        ball: {
+          // ball at right side, players around it
+          ball: { x: 78, y: 50 },
+          players: [
+            // attackers (red)
+            { team: 'a', x: 78, y: 50, n: '⚽' },
+            { team: 'a', x: 70, y: 60, n: '8' },
+            { team: 'a', x: 60, y: 40, n: '7' },
+            { team: 'a', x: 50, y: 70, n: '11' },
+            // defenders (white)
+            { team: 'b', x: 80, y: 60, n: '4' },
+            { team: 'b', x: 72, y: 45, n: '5' },
+            { team: 'b', x: 65, y: 55, n: '6' },
+          ],
+          caption: '右サイドでボール保持中。みんなボールがある場所に集まってます。何が起きるかしか見てない状態。'
+        },
+        'off-ball': {
+          ball: { x: 78, y: 50 },
+          players: [
+            { team: 'a', x: 78, y: 50, n: '⚽' },
+            { team: 'a', x: 70, y: 60, n: '8' },
+            { team: 'a', x: 60, y: 40, n: '7' },
+            { team: 'a', x: 18, y: 30, n: '11' }, // 左サイドの選手が裏に走った
+            { team: 'b', x: 80, y: 60, n: '4' },
+            { team: 'b', x: 72, y: 45, n: '5' },
+            { team: 'b', x: 65, y: 55, n: '6' },
+            { team: 'b', x: 28, y: 50, n: '3' }, // 釣られて遅れたDF
+          ],
+          caption: 'ボールから目を離すと…左サイドの選手(11)が裏のスペースに走ってる！ DF(3)は釣られてポジションが遅れてる。一発のロングパスでチャンスになるやつ。'
+        }
+      };
+
+      const drawDemo = (key) => {
+        // remove existing
+        demoCanvas.querySelectorAll('.player, .ball-icon').forEach(el => el.remove());
+        const data = positions[key];
+        // ball
+        const ball = document.createElement('div');
+        ball.className = 'ball-icon';
+        ball.style.left = data.ball.x + '%';
+        ball.style.top = data.ball.y + '%';
+        demoCanvas.appendChild(ball);
+        // players
+        data.players.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'player team-' + p.team;
+          el.style.left = p.x + '%';
+          el.style.top = p.y + '%';
+          el.textContent = p.n;
+          demoCanvas.appendChild(el);
+        });
+        demoCaption.textContent = data.caption;
+      };
+
+      // initial
+      drawDemo('ball');
+      document.querySelectorAll('[data-demo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-demo]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          drawDemo(btn.dataset.demo);
+        });
+      });
+    }
+
+    /* ============================== */
+    /* 6. Quiz                        */
+    /* ============================== */
+    const quizQuestions = document.querySelectorAll('.quiz-question');
+    const quizDots = document.querySelectorAll('.quiz-progress .dot');
+    const quizResult = document.getElementById('quizResult');
+    let scores = { play: 0, stadium: 0, context: 0, discovery: 0 };
+    let currentQ = 0;
+
+    const types = {
+      play: {
+        emoji: '🧩',
+        name: '構造・秩序に反応するタイプ',
+        desc: 'もしかしたら、あなたは「ルールの中に賢い設計を見つける」ことに快感を覚えるタイプかも。サッカーの戦術・配置・駆け引きの中に、論理的に組み立てられた構造が見えると、内側で何かが反応する。「再現性」「秩序」「整合性」みたいなキーワードが響くなら、それは自分の問いかもしれない。',
+        rec: '👉 第1章「ピッチで起きてること」と、背伸び編の第5〜8章（陣形・プレス・xG・戦術用語）に手がかりがあります。'
+      },
+      stadium: {
+        emoji: '🌊',
+        name: '集団性・場の熱に反応するタイプ',
+        desc: 'もしかしたら、あなたは「人と人の感情が同期する瞬間」に惹かれるタイプかも。スタジアムの熱気、応援の唱和、ざわめきと沈黙のグラデーション。一人じゃないことの気持ちよさ、儀式の中に身を置く感覚。「帰属」「同期」「儀式」「非日常」あたりが、自分の内面のテーマかもしれない。',
+        rec: '👉 第2章「スタジアムを浴びる」がドンピシャ。席はゴール裏かバックスタンド下段で、まず一回現地に。'
+      },
+      context: {
+        emoji: '📖',
+        name: '物語・時間の蓄積に反応するタイプ',
+        desc: 'もしかしたら、あなたは「時間をかけて積み上がっていくもの」に深く惹かれるタイプかも。古巣対決、復帰戦、選手のキャリア、クラブの歴史。完成形じゃなくて、その途中の過程に意味を見出す。「継承」「成長」「未完成性」「報われなさ」みたいな言葉が刺さるなら、そこが自分の反応点かも。',
+        rec: '👉 第3章「背景を重ねる」が起点。試合前にX(Twitter)で選手名を検索する習慣を。'
+      },
+      discovery: {
+        emoji: '🪞',
+        name: '言語化できない「好き」に反応するタイプ',
+        desc: 'もしかしたら、あなたは「説明できないけど惹かれるもの」を大事にするタイプかも。これは実は、いちばん深い反応点かもしれません。なぜか目で追ってしまう選手、なぜか拍手してしまう瞬間。理由がわからないからこそ、そこに自分の内面の問いが隠れている可能性がある。観戦は、その問いを少しずつ言葉にしていく作業になる。',
+        rec: '👉 第4章「自分のなかに残ったもの」と、自己観察編・第10章「サッカーは、自分を映す鏡」へ。'
+      }
+    };
+
+    document.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scores[btn.dataset.score]++;
+        // hide current, show next
+        if (currentQ < quizQuestions.length - 1) {
+          quizQuestions[currentQ].classList.add('hidden');
+          currentQ++;
+          quizQuestions[currentQ].classList.remove('hidden');
+          quizDots[currentQ].classList.add('active');
+        } else {
+          // show result
+          quizQuestions[currentQ].classList.add('hidden');
+          // determine winner
+          let winner = 'discovery';
+          let max = -1;
+          for (const k in scores) {
+            if (scores[k] > max) {
+              max = scores[k];
+              winner = k;
+            }
+          }
+          const t = types[winner];
+          document.getElementById('typeEmoji').textContent = t.emoji;
+          document.getElementById('typeName').textContent = t.name;
+          document.getElementById('typeDesc').textContent = t.desc;
+          document.getElementById('typeRec').textContent = t.rec;
+          quizResult.classList.add('show');
+        }
+      });
+    });
+
+    document.getElementById('quizReset').addEventListener('click', () => {
+      scores = { play: 0, stadium: 0, context: 0, discovery: 0 };
+      currentQ = 0;
+      quizQuestions.forEach((q, i) => {
+        q.classList.toggle('hidden', i !== 0);
+      });
+      quizDots.forEach((d, i) => d.classList.toggle('active', i === 0));
+      quizResult.classList.remove('show');
+    });
+
+    /* ============================== */
+    /* 7. Summary cards toggle        */
+    /* ============================== */
+    document.querySelectorAll('.summary-card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('open'));
+    });
+
+    /* ============================== */
+    /* 8. Formation simulator         */
+    /* ============================== */
+    const formations = {
+      '442': {
+        info: { name: '4-4-2', desc: 'いちばんオーソドックス。守備が安定しやすく、サイドの上下動が活きる。バランス型の代名詞。' },
+        // [x%, y%] (10 players, GK omitted)
+        players: [
+          // DF (4)
+          [15, 80], [38, 82], [62, 82], [85, 80],
+          // MF (4)
+          [15, 55], [40, 55], [60, 55], [85, 55],
+          // FW (2)
+          [38, 25], [62, 25],
+        ]
+      },
+      '433': {
+        info: { name: '4-3-3', desc: '攻撃的な現代サッカーの王道。WG(ウイング)が幅を取り、3トップで圧をかける。攻守の運動量が必要。' },
+        players: [
+          [15, 80], [38, 82], [62, 82], [85, 80],
+          [30, 55], [50, 60], [70, 55],
+          [15, 25], [50, 22], [85, 25],
+        ]
+      },
+      '3421': {
+        info: { name: '3-4-2-1', desc: '3バック+ウイングバックでサイドを制圧。シャドー2枚が攻守でハーフスペースを活用。'},
+        players: [
+          [25, 82], [50, 85], [75, 82],
+          [10, 60], [38, 58], [62, 58], [90, 60],
+          [38, 35], [62, 35],
+          [50, 18],
+        ]
+      },
+      '352': {
+        info: { name: '3-5-2', desc: '中盤5枚で人数有利を作る。WBが攻守の鍵。2トップで前線に厚みを残せる。'},
+        players: [
+          [25, 82], [50, 85], [75, 82],
+          [8, 58], [32, 58], [50, 62], [68, 58], [92, 58],
+          [38, 25], [62, 25],
+        ]
+      }
+    };
+
+    const formationPitch = document.getElementById('formationPitch');
+    const formationInfo = document.getElementById('formationInfo');
+    const drawFormation = (key) => {
+      formationPitch.querySelectorAll('.p').forEach(el => el.remove());
+      const f = formations[key];
+      f.players.forEach((pos, i) => {
+        const el = document.createElement('div');
+        el.className = 'p';
+        el.textContent = i + 1;
+        el.style.left = pos[0] + '%';
+        el.style.top = pos[1] + '%';
+        formationPitch.appendChild(el);
+      });
+      formationInfo.innerHTML = `<strong>${f.info.name}</strong>${f.info.desc}`;
+    };
+    if (formationPitch) {
+      drawFormation('442');
+      document.querySelectorAll('.formation-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.formation-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          drawFormation(tab.dataset.form);
+        });
+      });
+    }
+
+    /* ============================== */
+    /* 9. Press demo                  */
+    /* ============================== */
+    const pressData = {
+      high: {
+        zones: { high: 'rgba(217,54,43,.95)', mid: 'rgba(217,54,43,.45)', low: 'rgba(217,54,43,.18)' },
+        info: '<strong>ハイプレス</strong>相手のGKやDFまで詰めにいく。ハマればボールを高い位置で奪える代わりに、外されたら一気にピンチ。体力消耗も激しい。'
+      },
+      mid: {
+        zones: { high: 'rgba(217,54,43,.3)', mid: 'rgba(217,54,43,.95)', low: 'rgba(217,54,43,.4)' },
+        info: '<strong>ミドルプレス</strong>中盤で網を張る。リスクを抑えつつボールを奪える、ある意味で最もバランスがいい守備。'
+      },
+      low: {
+        zones: { high: 'rgba(217,54,43,.1)', mid: 'rgba(217,54,43,.35)', low: 'rgba(217,54,43,.95)' },
+        info: '<strong>リトリート（撤退守備）</strong>自陣に引いて、ブロックを固める。守備は安定するが、奪っても前にスペースがあって運ぶのが大変。'
+      }
+    };
+    const pressZones = document.getElementById('pressZones');
+    const pressInfo = document.getElementById('pressInfo');
+    const drawPress = (key) => {
+      const data = pressData[key];
+      pressZones.querySelectorAll('.press-zone').forEach(z => {
+        z.style.background = data.zones[z.dataset.zone];
+      });
+      pressInfo.innerHTML = data.info;
+    };
+    if (pressZones) {
+      drawPress('high');
+      document.querySelectorAll('[data-press]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-press]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          drawPress(btn.dataset.press);
+        });
+      });
+    }
+
+    /* ============================== */
+    /* 10. xG bars (animate on view)  */
+    /* ============================== */
+    const xgIo = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.xg-bar').forEach(bar => {
+            bar.style.width = bar.dataset.xg + '%';
+          });
+          xgIo.unobserve(e.target);
+        }
+      });
+    }, { threshold: .3 });
+    document.querySelectorAll('.xg-demo').forEach(d => xgIo.observe(d));
+
+    /* ============================== */
+    /* 11. Glossary toggle            */
+    /* ============================== */
+    document.querySelectorAll('.glossary-item').forEach(item => {
+      item.addEventListener('click', () => item.classList.toggle('open'));
+    });
+
+    /* ============================== */
+    /* 12. Sticky nav highlight       */
+    /* ============================== */
+    const navLinks = document.querySelectorAll('.nav-scroll a');
+    const navIo = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = e.target.id;
+          navLinks.forEach(l => {
+            l.classList.toggle('current', l.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('section[id], header[id]').forEach(s => navIo.observe(s));
+
+    /* ============================== */
+    /* 13. Mission save               */
+    /* ============================== */
+    document.querySelectorAll('[data-save]').forEach((box) => {
+      const key = 'soccer-guide-v3-' + box.dataset.save;
+      box.checked = localStorage.getItem(key) === 'true';
+      box.addEventListener('change', () => localStorage.setItem(key, box.checked));
+    });
+
+    const memo = document.getElementById('memo');
+    const memoKey = 'soccer-guide-memo-v3';
+    if (memo) {
+      memo.value = localStorage.getItem(memoKey) || '';
+      memo.addEventListener('input', () => localStorage.setItem(memoKey, memo.value));
+    }
+    const copyBtn = document.getElementById('copyMemo');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = (memo.value || '').trim();
+        const fallback = '今日の観戦メモ：\n' + (text || 'まだメモはありません。');
+        try {
+          await navigator.clipboard.writeText(fallback);
+          copyBtn.textContent = 'コピーしました ✓';
+          setTimeout(() => copyBtn.textContent = 'メモをコピーする', 1400);
+        } catch (e) {
+          alert(fallback);
+        }
+      });
+    }
+
+    /* ============================== */
+    /* 14. Toast helper               */
+    /* ============================== */
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const showToast = (msg, ms = 2400) => {
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), ms);
+    };
+
+    /* ============================== */
+    /* 14b. Reaction board (chap 10)  */
+    /* ============================== */
+    const reactionMessages = {
+      goal: {
+        title: '結果の鮮やかさ／決定力への憧れ',
+        desc: 'もしかしたら、あなたは「努力が形になった瞬間」が好きなのかも。長い積み重ねがゴールという結果に集約されること。報われる瞬間の気持ちよさ。シンプルだけど、これは尊い反応。'
+      },
+      defense: {
+        title: '献身・自己犠牲への共鳴',
+        desc: 'もしかしたら、あなたは「自分のためじゃなく誰かのために動く人」に惹かれるのかも。地味で、でも誰かが見てる。そういう仕事の価値を、自分も内面で大事にしてる可能性がある。'
+      },
+      comeback: {
+        title: '愚直さ・継続力への肯定',
+        desc: 'もしかしたら、あなたは「派手じゃないけど、サボらない」ことに価値を置く人。長距離を黙って走り続ける選手に拍手するとき、自分自身の真面目さや諦めなさを肯定したい気持ちが、そこに重なってるかも。'
+      },
+      setup: {
+        title: '見えにくい設計・段取りへの審美眼',
+        desc: 'もしかしたら、あなたは「結果より、その手前の設計」に反応する人。アシストパスはゴールの一手前。表に出ない準備や段取りの美しさ、これに気づける目は、仕事や生活でも効きます。'
+      },
+      losing: {
+        title: '不屈・誇りへの共鳴',
+        desc: 'もしかしたら、あなたは「諦めの悪さ」が好き。負けてても走るチームに拍手するなら、自分自身、結果がついてこない時間でも何かを続けることに価値を見出す人かもしれない。報われなさのなかにある誇りに反応してる。'
+      },
+      silent: {
+        title: '玄人性・本質への眼差し',
+        desc: 'もしかしたら、あなたは「派手じゃないけど効いてる仕事」を見抜くのが好きな人。表面の華やかさより、本当に効いてる地味な働きに拍手したい。これがわかる目は、人や仕事の評価でも稀有な財産になる。'
+      },
+      'comeback-player': {
+        title: '回復・物語の途中への愛',
+        desc: 'もしかしたら、あなたは「未完成な状態」「途中の人」が好き。完成された強さより、傷から立ち上がる過程に惹かれるなら、自分自身の中にも「やり直し」「再起」みたいなテーマがあるのかも。'
+      },
+      rookie: {
+        title: '萌芽・可能性への期待',
+        desc: 'もしかしたら、あなたは「これから何かになる人」が好き。若手の最初の輝きに反応するとき、自分の中にも「まだ見ぬ自分」への期待や、誰かの可能性を信じたい気持ちがあるのかも。'
+      }
+    };
+
+    document.querySelectorAll('.reaction-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.reaction-item').forEach(b => b.classList.remove('picked'));
+        btn.classList.add('picked');
+        const data = reactionMessages[btn.dataset.key];
+        document.getElementById('reactionTitle').textContent = data.title;
+        document.getElementById('reactionDesc').textContent = data.desc;
+        document.getElementById('reactionResult').classList.add('show');
+      });
+    });
+
+    /* ============================== */
+    /* 14c. Reflection memo (chap 10) */
+    /* ============================== */
+    const reflectMemo = document.getElementById('reflectMemo');
+    const reflectKey = 'soccer-guide-reflect-v4';
+    if (reflectMemo) {
+      reflectMemo.value = localStorage.getItem(reflectKey) || '';
+      reflectMemo.addEventListener('input', () => {
+        localStorage.setItem(reflectKey, reflectMemo.value);
+      });
+    }
+    const reflectSave = document.getElementById('reflectSave');
+    if (reflectSave) {
+      reflectSave.addEventListener('click', () => {
+        localStorage.setItem(reflectKey, reflectMemo.value);
+        reflectSave.textContent = '保存しました ✓';
+        showToast('反応点メモを保存しました 🪞');
+        setTimeout(() => reflectSave.textContent = '保存する', 1400);
+      });
+    }
+    const reflectCopy = document.getElementById('reflectCopy');
+    if (reflectCopy) {
+      reflectCopy.addEventListener('click', async () => {
+        const text = (reflectMemo.value || '').trim();
+        const out = '【反応点メモ】\n' + (text || '(まだ記入されていません)');
+        try {
+          await navigator.clipboard.writeText(out);
+          reflectCopy.textContent = 'コピーしました ✓';
+          setTimeout(() => reflectCopy.textContent = 'コピーする', 1400);
+        } catch (e) {
+          alert(out);
+        }
+      });
+    }
+
+    /* ============================== */
+    /* 15. Read badge unlock          */
+    /* ============================== */
+    const badgeBlock = document.getElementById('badgeBlock');
+    const unlockBadge = () => {
+      if (!badgeBlock.classList.contains('locked')) return;
+      badgeBlock.classList.remove('locked');
+      document.getElementById('badgeTitle').textContent = '🏆 読了バッジ獲得！';
+      document.getElementById('badgeDesc').textContent = 'おめでとうございます。あなたはこのガイドの全てを読み切りました。次は、スタジアムで会いましょう。';
+      showToast('読了バッジを獲得しました 🏆', 3000);
+      // confetti
+      confetti();
+    };
+
+    /* ============================== */
+    /* 16. Confetti (simple)          */
+    /* ============================== */
+    const confetti = () => {
+      const colors = ['#16833b', '#c9f15f', '#ffe35a', '#d9362b', '#1368b7', '#7552cf'];
+      for (let i = 0; i < 50; i++) {
+        const c = document.createElement('div');
+        c.style.cssText = `
+          position: fixed;
+          left: ${Math.random() * 100}vw;
+          top: -10px;
+          width: ${6 + Math.random() * 6}px;
+          height: ${6 + Math.random() * 6}px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          border-radius: ${Math.random() > .5 ? '50%' : '2px'};
+          z-index: 9998;
+          pointer-events: none;
+          transition: transform 2.5s ease-out, opacity 2.5s;
+        `;
+        document.body.appendChild(c);
+        requestAnimationFrame(() => {
+          c.style.transform = `translate(${(Math.random() - .5) * 200}px, ${window.innerHeight + 30}px) rotate(${Math.random() * 720}deg)`;
+          c.style.opacity = '0';
+        });
+        setTimeout(() => c.remove(), 2600);
+      }
+    };
+
+    /* ============================== */
+    /* 17. Eyebrow click easter egg   */
+    /* ============================== */
+    let eyebrowClicks = 0;
+    let eyebrowResetTimer;
+    document.getElementById('eyebrow').addEventListener('click', () => {
+      eyebrowClicks++;
+      clearTimeout(eyebrowResetTimer);
+      eyebrowResetTimer = setTimeout(() => eyebrowClicks = 0, 1500);
+      if (eyebrowClicks >= 5) {
+        showToast('⚽ ハットトリック達成！(隠しメッセージ：観戦の沼に、ようこそ)', 3500);
+        confetti();
+        eyebrowClicks = 0;
+      }
+    });
+
+    /* ============================== */
+    /* 18. Konami code easter egg     */
+    /* ============================== */
+    const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    let konamiIdx = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === konami[konamiIdx]) {
+        konamiIdx++;
+        if (konamiIdx === konami.length) {
+          showToast('🎮 KONAMI! 隠しモード起動：BGMがあれば最高だったのに…', 4000);
+          confetti();
+          // disco background flash
+          document.body.style.transition = 'filter .3s';
+          let n = 0;
+          const flash = setInterval(() => {
+            document.body.style.filter = `hue-rotate(${n * 60}deg)`;
+            n++;
+            if (n > 6) {
+              clearInterval(flash);
+              document.body.style.filter = '';
+            }
+          }, 300);
+          konamiIdx = 0;
+        }
+      } else {
+        konamiIdx = 0;
+      }
+    });
+  </script>
+</body>
+</html>
